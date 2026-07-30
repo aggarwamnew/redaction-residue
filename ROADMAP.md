@@ -50,7 +50,39 @@ Two bugs surfaced while closing them, both the same shape as before:
 
 ---
 
-## Slice 2 — the second failure mode, properly ⬜
+## Slice 2 — documents ⬜
+
+- [ ] Render notes to PDF, several templates: discharge summary, referral letter, lab report
+- [ ] Truth boxes obtained by **extracting text with coordinates and locating the known
+      emitted strings**, rather than instrumenting the renderer. The emitter already knows
+      exactly what it wrote, so draw-time capture is unnecessary
+- [ ] Rasterised variant: 200dpi, slight rotation, noise, for the OCR case
+- [ ] Adapter for a commercial PDF API that returns PII bounding boxes
+
+⚠️ An earlier version of this slice called box capture at draw time "the expensive half of
+the whole project". That was wrong. Extraction hands you coordinates on both sides.
+
+---
+
+## Slice 3 — composed pipeline, and a demo someone can open ⬜
+
+Everything above **measures**. This one **does something**, which is what makes the project
+a contribution rather than an observation.
+
+- [ ] Pipeline: commercial detector finds identifiers → deny-list layer finds the medication
+      its ontology has no reason to flag → merge both box sets → commercial redact endpoint
+      → **a downloadable PDF with the health data actually gone**
+- [ ] Cloud Run service: text in, spans out. Stateless, nothing written, nothing logged
+- [ ] Browser front end on PDF.js: renders, extracts text with coordinates, draws the overlay.
+      **The PDF never leaves the visitor's machine; only extracted text does**
+- [ ] Bundled synthetic samples carry every arm precomputed, including any commercial one.
+      An uploaded document runs the arms that need no third party
+- [ ] Warm the service on page load so the first request does not wait on a cold start
+- [ ] Any vendor credential lives in the service, never in the page
+
+---
+
+## Slice 4 — the second failure mode, properly ⬜
 
 - [ ] Decoy density as a parameter
 - [ ] `fuzzy` backend, edit distance plus phonetic
@@ -62,20 +94,7 @@ off explicitly instead of argued about.
 
 ---
 
-## Slice 3 — documents ⬜
-
-- [ ] Render notes to PDF with bounding boxes captured **at draw time**, so truth and prediction
-      share a coordinate space
-- [ ] Rasterised variant: 200dpi, slight rotation, noise, for the OCR case
-- [ ] Adapter for a box-returning commercial endpoint
-- [ ] Additional templates: discharge summary, referral letter, lab report, prior-auth form
-
-⚠️ Bounding boxes are the expensive half of the whole project and they exist only to talk to
-box-based APIs. **Do not start this slice before slice 1 has produced a result.**
-
----
-
-## Slice 4 — the residual band ⬜
+## Slice 5 — the residual band ⬜
 
 The only place expensive tooling is justified.
 
@@ -90,7 +109,7 @@ chunk boundaries, and this slice is where that stops being an opinion.
 
 ---
 
-## Slice 5 — MCP surface ⬜
+## Slice 6 — MCP surface ⬜
 
 - [ ] Expose the harness as MCP tools: `generate_corpus`, `run_detector`, `score`
 - [ ] Streamable HTTP transport, documented manual configuration, **no installer**
@@ -115,6 +134,15 @@ open-source projects, and that has to be bulletproof or not made.
 
 The harness is here if someone wants to do it properly. Recall is already grouped by an
 arbitrary key, so the code change is small. The work is in the corpora and the statistics.
+
+---
+
+## On naming integrations
+
+Adapters are described generically until they exist. **A named integration is a claim about
+someone else's API and someone else's availability**, and announcing one before it is built
+promises a decision that is not the author's to make. When an adapter ships it gets named,
+in the code and in the README, like any other dependency.
 
 ---
 
