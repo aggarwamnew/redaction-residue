@@ -48,24 +48,9 @@ Two bugs surfaced while closing them, both the same shape as before:
 
 ---
 
-## Slice 2 — coverage is uneven, and nobody measures how ⬜
-
-Found while running slice 1. Presidio detected 8/8 Anglo-American patient names and 3/8
-Irish ones, in identical sentences. A patient called Saoirse Fitzgerald is less likely to
-have her name redacted than one called Mary Johnson.
-
-n=8 per group and one NLP engine, so it is a direction rather than a result. It is also
-the more consequential of the two findings if it holds, because unequal protection by name
-origin is a compliance question rather than a coverage gap.
-
-- [ ] Name corpora by origin: Irish, Polish, Nigerian, Chinese, Arabic, Anglo-American
-- [ ] Enough per group to put an interval on it
-- [ ] Repeat across NLP engines, spaCy sm/md/lg and a transformers backend
-- [ ] Report recall per group, not pooled. Pooling is what hides this
-
 ---
 
-## Slice 3 — the second failure mode, properly ⬜
+## Slice 2 — the second failure mode, properly ⬜
 
 - [ ] Decoy density as a parameter
 - [ ] `fuzzy` backend, edit distance plus phonetic
@@ -77,7 +62,7 @@ off explicitly instead of argued about.
 
 ---
 
-## Slice 4 — documents ⬜
+## Slice 3 — documents ⬜
 
 - [ ] Render notes to PDF with bounding boxes captured **at draw time**, so truth and prediction
       share a coordinate space
@@ -90,7 +75,7 @@ box-based APIs. **Do not start this slice before slice 1 has produced a result.*
 
 ---
 
-## Slice 5 — the residual band ⬜
+## Slice 4 — the residual band ⬜
 
 The only place expensive tooling is justified.
 
@@ -105,11 +90,31 @@ chunk boundaries, and this slice is where that stops being an opinion.
 
 ---
 
-## Slice 6 — MCP surface ⬜
+## Slice 5 — MCP surface ⬜
 
 - [ ] Expose the harness as MCP tools: `generate_corpus`, `run_detector`, `score`
 - [ ] Streamable HTTP transport, documented manual configuration, **no installer**
 - [ ] An agent can then measure its own redaction rather than assert it
+
+---
+
+## Observed while running slice 1, deliberately not pursued
+
+Presidio detected 8/8 Anglo-American patient names and 3/8 Irish ones in identical
+sentences. If it held at scale that would be unequal protection by name origin, which
+matters more than anything else in this repo.
+
+**It is out of scope here and stays an observation.** This harness measures recall by
+surface form. Recall by a demographic property of a name is a different question with a
+much higher evidentiary bar: sourced name corpora across origins, sampling that supports
+an interval, and several NLP engines. Eight names and one model support none of that.
+
+There is also an asymmetry worth naming. The medication finding implies no fault, because
+the PII definition simply predates the use case. A bias finding implies fault in named
+open-source projects, and that has to be bulletproof or not made.
+
+The harness is here if someone wants to do it properly. Recall is already grouped by an
+arbitrary key, so the code change is small. The work is in the corpora and the statistics.
 
 ---
 

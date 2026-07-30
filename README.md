@@ -79,8 +79,11 @@ A patient called Saoirse Fitzgerald is less likely to have her name redacted tha
 called Mary Johnson. If it holds, that is unequal protection by name origin rather than a
 coverage gap, which is a different kind of problem.
 
-**Treat it as a direction, not a result.** Eight names per group and a single NLP engine
-is not enough to claim anything. Slice 2 in the roadmap is the proper version.
+**Treat it as an observation, not a result, and note that this project is not pursuing it.**
+Eight names per group and one NLP engine support no claim. Measuring recall by a
+demographic property of a name is a different question from measuring it by surface form,
+and it carries a much higher evidentiary bar. It is recorded in the roadmap under what is
+deliberately not being done, with what a proper version would require.
 
 ## The question it was built to answer
 
