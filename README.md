@@ -8,6 +8,24 @@ that matter most the miss is the whole risk. This is a harness for finding out.
 > **Status: slice 1 complete, measured.** Figures below are output, not illustration.
 > Diagrams in `wireframes/` are design sketches and are labelled as such.
 
+## Running it
+
+```bash
+python3 run.py             # every available arm
+python3 run.py --sample    # one generated note with its answer key
+```
+
+No dependencies for the string arms. The Presidio arm self-disables with an install hint
+if it is absent:
+
+```bash
+pip install -r requirements.txt
+python -m spacy download en_core_web_lg
+```
+
+Corpus and perturbations are seeded, so a given version reproduces its own numbers exactly.
+A harness about reliability that was not reproducible would be a poor advertisement.
+
 ## Current result
 
 ```
@@ -34,6 +52,23 @@ partial credit at any tier it was not shown. The residual is 36 clinical abbrevi
 
 The naive phone pattern also removes every policy reference in every document, which is
 the over-redaction column at 100%.
+
+### A second finding, unplanned and not yet solid
+
+Name recall above is 35%, which is low enough to be worth chasing. A controlled check on
+identical sentences:
+
+```
+Irish names            3/8 detected
+Anglo-American names   8/8 detected
+```
+
+A patient called Saoirse Fitzgerald is less likely to have her name redacted than one
+called Mary Johnson. If it holds, that is unequal protection by name origin rather than a
+coverage gap, which is a different kind of problem.
+
+**Treat it as a direction, not a result.** Eight names per group and a single NLP engine
+is not enough to claim anything. Slice 2 in the roadmap is the proper version.
 
 ## The question it was built to answer
 
@@ -86,15 +121,15 @@ document.
 Detectors are scored per tier, and **tiers 2 and above are held out from every arm** so the
 result measures generalisation rather than who was briefed.
 
-| Tier | Class | Example |
-|---|---|---|
-| 0 | canonical | `amoxicillin` |
-| 1 | case and spacing | `Amoxicillin 500mg` |
-| 2 | orthographic divergence | `amoxycillin` (INN vs BAN) |
-| 3 | typo | `amoxicilin` |
-| 4 | clinical abbreviation | `MTX`, `co-amox`, `GTN` |
-| 5 | context-only | recoverable from `commenced 500mg TDS`, not from the token |
-| 6 | quasi-identifier | no single identifying span |
+| Tier | Class | Example | |
+|---|---|---|---|
+| 0 | canonical | `amoxicillin` | |
+| 1 | case and spacing | `Amoxicillin 500mg` | |
+| 2 | orthographic divergence | `amoxycillin` (INN vs BAN) | |
+| 3 | typo | `amoxicilin` | |
+| 4 | clinical abbreviation | `MTX`, `co-amox`, `GTN` | |
+| 5 | context-only | recoverable from `commenced 500mg TDS`, not from the token | *planned* |
+| 6 | quasi-identifier | no single identifying span | *planned* |
 
 Variants carry their provenance. Documented divergences (INN / USAN / BAN) are cited,
 programmatic perturbations are reproducible, and anything generated is labelled as such.
@@ -104,10 +139,14 @@ Invented misspellings prove nothing.
 
 Pluggable behind one interface. Nothing in the harness requires a hosted service.
 
-- **exact** — regex plus an exact gazetteer built from the WHO Essential Medicines List
-- **fuzzy** — edit distance and phonetic matching, to measure how far string methods stretch
-- **presidio** — an off-the-shelf open-source detector, run unmodified
-- further adapters as they become available
+- **`RegexPII`** — naive identifier patterns, the thing everyone writes before reaching for a tool
+- **`DrugDenyList`** — a word list from the reference set. Indexes the full phrase and every
+  distinctive token inside it, so `glargine 20 units` is caught without the word insulin
+- **`Presidio`** — Microsoft Presidio, run unmodified. Lazy import, self-disabling
+- **`Composite`** — several detectors over the same text, which is how a gap layer is bolted on
+
+A fuzzy backend and a document-mode interface for box-returning APIs are in the roadmap,
+not in the code.
 
 ## Reference data and licensing
 
@@ -137,8 +176,12 @@ alternative, with the added benefit of brand-to-generic mapping the EML does not
 ## Layout
 
 ```
-corpus/       reference list, variant model, segment emitter, templates
-detectors/    backend interface and implementations
-score/        miss rate, over-redaction, per-tier recall
-wireframes/   design sketches of the flow and the reporting surface
+run.py                      CLI
+residue/data/eml_seed.py    reference list loader and normaliser
+residue/data/who_eml_24.txt WHO EML, CC BY-NC-SA 3.0 IGO, see LICENSE
+residue/variants.py         perturbation model and difficulty tiers
+residue/corpus.py           segment emitter, template, ground truth
+residue/detectors/          backend interface and implementations
+residue/score.py            coverage, per-tier recall, over-redaction
+wireframes/                 design sketches, labelled as such
 ```
