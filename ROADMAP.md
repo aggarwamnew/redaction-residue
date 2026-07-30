@@ -4,7 +4,7 @@ Built in slices. Each slice ends with something runnable that produces a result.
 
 ---
 
-## Slice 1 — the finding, on text 🟡 string arms done, Presidio pending
+## Slice 1 — the finding, on text ✅
 
 - [x] WHO EML 24th list ingested, normalised to 571 canonical names
 - [x] Variant model across five tiers, each variant carrying class and provenance
@@ -13,7 +13,7 @@ Built in slices. Each slice ends with something runnable that produces a result.
 - [x] Detector interface, `regex` and `denylist` backends, composable
 - [x] Scorer: per-tier recall, over-redaction, residual breakdown
 - [x] Report
-- [ ] Presidio arm — self-disables cleanly; install and run to confirm or kill the premise
+- [x] Presidio arm — **premise confirmed**: 1% of medication overall, 3% of canonical forms
 
 **Four bugs found by running it, every one of them inflating the score.** Recorded because
 the pattern is the lesson: a harness that is wrong is wrong in the flattering direction.
@@ -43,7 +43,24 @@ currently unmeasured**, which is a claim without evidence until these tiers exis
 
 ---
 
-## Slice 2 — the second failure mode, properly ⬜
+## Slice 2 — coverage is uneven, and nobody measures how ⬜
+
+Found while running slice 1. Presidio detected 8/8 Anglo-American patient names and 3/8
+Irish ones, in identical sentences. A patient called Saoirse Fitzgerald is less likely to
+have her name redacted than one called Mary Johnson.
+
+n=8 per group and one NLP engine, so it is a direction rather than a result. It is also
+the more consequential of the two findings if it holds, because unequal protection by name
+origin is a compliance question rather than a coverage gap.
+
+- [ ] Name corpora by origin: Irish, Polish, Nigerian, Chinese, Arabic, Anglo-American
+- [ ] Enough per group to put an interval on it
+- [ ] Repeat across NLP engines, spaCy sm/md/lg and a transformers backend
+- [ ] Report recall per group, not pooled. Pooling is what hides this
+
+---
+
+## Slice 3 — the second failure mode, properly ⬜
 
 - [ ] Decoy density as a parameter
 - [ ] `fuzzy` backend, edit distance plus phonetic
@@ -55,7 +72,7 @@ off explicitly instead of argued about.
 
 ---
 
-## Slice 3 — documents ⬜
+## Slice 4 — documents ⬜
 
 - [ ] Render notes to PDF with bounding boxes captured **at draw time**, so truth and prediction
       share a coordinate space
@@ -68,7 +85,7 @@ box-based APIs. **Do not start this slice before slice 1 has produced a result.*
 
 ---
 
-## Slice 4 — the residual band ⬜
+## Slice 5 — the residual band ⬜
 
 The only place expensive tooling is justified.
 
@@ -83,7 +100,7 @@ chunk boundaries, and this slice is where that stops being an opinion.
 
 ---
 
-## Slice 5 — MCP surface ⬜
+## Slice 6 — MCP surface ⬜
 
 - [ ] Expose the harness as MCP tools: `generate_corpus`, `run_detector`, `score`
 - [ ] Streamable HTTP transport, documented manual configuration, **no installer**
@@ -97,13 +114,3 @@ chunk boundaries, and this slice is where that stops being an opinion.
 - Claiming to replace i2b2 or n2c2. Different purpose, and those corpora are real clinical text.
 - Accepting real patient data in any form, ever.
 
----
-
-## Publishing
-
-- Repo lives under `aggarwamnew`. Its own git repo; LAC gitignores `projects/`.
-- Commit email `aggarwam@tcd.ie` so attribution lands on the right account.
-- **No AI co-author trailer on commits.** Portfolio repos read as solo work.
-- README stays a tool README. No portfolio framing, no demo language, nothing that reads as
-  built for a hiring process.
-- Illustrative figures in `wireframes/` stay labelled as illustrative until they are measured.

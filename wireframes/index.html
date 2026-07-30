@@ -141,7 +141,7 @@
     <div class="cols">
       <div class="card"><b>A · baseline <span class="pill on">no key</span></b><span>Regex + exact gazetteer. Deliberately given only tiers 0–1.</span></div>
       <div class="card"><b>B · fuzzy <span class="pill on">no key</span></b><span>Edit distance + phonetic. Measures how far string methods stretch.</span></div>
-      <div class="card"><b>C · Nitro adapter <span class="pill off">needs access</span></b><span><code>PII Bounding Boxes</code> endpoint. One backend, not the point.</span></div>
+      <div class="card"><b>C · commercial adapter <span class="pill off">needs access</span></b><span><code>PII Bounding Boxes</code> endpoint. One backend, not the point.</span></div>
     </div>
     <p style="margin-top:12px"><b>Tiers 2 and above are held out from every arm.</b> Nobody is told about them, so the score measures generalisation rather than who was briefed.</p>
   </div>
@@ -165,7 +165,7 @@
     <h2>Recall by difficulty tier</h2>
     <div class="scroll">
     <table>
-      <thead><tr><th>Tier</th><th>Example</th><th class="num">A · exact</th><th class="num">B · fuzzy</th><th class="num">C · Nitro</th></tr></thead>
+      <thead><tr><th>Tier</th><th>Example</th><th class="num">A · exact</th><th class="num">B · fuzzy</th><th class="num">C · vendor</th></tr></thead>
       <tbody>
         <tr><td>0 · canonical</td><td>amoxicillin</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
         <tr><td>1 · case / spacing</td><td>Amoxicillin 500mg</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
@@ -188,7 +188,7 @@
   </div>
 
   <footer>
-    v1 scope: stages 1–3, 5A, 5B, 6, 7 on digital PDFs. Rasterised path and the Nitro adapter are v2.<br>
+    v1 scope: stages 1–3, 5A, 5B, 6, 7 on digital PDFs. Rasterised path and the commercial adapter are v2.<br>
     The report must be producible with arm C switched off, or a third party owns the timeline.
   </footer>
 </div>

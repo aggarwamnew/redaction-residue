@@ -5,10 +5,8 @@ Measures what a redaction pipeline **leaves behind**.
 Redaction tools report success. They do not report what they missed, and on the documents
 that matter most the miss is the whole risk. This is a harness for finding out.
 
-> **Status: slice 1 runs.** Corpus, scorer and two string arms are implemented and
-> measured against the WHO EML 24th list. The Presidio arm self-disables until installed,
-> so the headline claim below is stated but **not yet demonstrated** by this repo.
-> Illustrations in `wireframes/` remain labelled as illustrations.
+> **Status: slice 1 complete, measured.** Figures below are output, not illustration.
+> Diagrams in `wireframes/` are design sketches and are labelled as such.
 
 ## Current result
 
@@ -17,14 +15,17 @@ corpus      60 synthetic notes · 571 canonical names · 1728 surface forms
 deny list   570 terms, tiers < 2, minus 1 colliding with a held-out form
 
 MEDICATION — recall by surface-form difficulty
-arm                 canon   case  ortho   typo abbrev    all
-regex                  0%     0%     0%     0%     0%     0%
-regex + denylist     100%   100%     0%     0%     0%    40%
+arm                    canon   case  ortho   typo abbrev    all
+regex                     0%     0%     0%     0%     0%     0%
+regex + denylist        100%   100%     0%     0%     0%    40%
+presidio                  3%     0%     0%     0%     0%     1%
+presidio + denylist     100%   100%     0%     0%     0%    40%
 
-CLASSICAL PII
-arm                  NAME    DOB  PHONE  over-red
-regex                  0%   100%   100%      100%
-regex + denylist       0%   100%   100%      100%
+CLASSICAL PII — recall by type, plus decoys wrongly removed
+arm                     NAME    DOB  PHONE  over-red
+regex                     0%   100%   100%      100%
+presidio                 35%   100%    95%       95%
+presidio + denylist      35%   100%    95%       95%
 ```
 
 **A word list closes exactly the tiers it was handed and generalises to nothing.** No
@@ -108,6 +109,21 @@ Pluggable behind one interface. Nothing in the harness requires a hosted service
 - **presidio** — an off-the-shelf open-source detector, run unmodified
 - further adapters as they become available
 
+## Reference data and licensing
+
+The medication reference set is the **WHO Model List of Essential Medicines, 24th list
+(September 2025)**, obtained from the electronic EML at <https://list.essentialmeds.org/>
+and committed as `residue/data/who_eml_24.txt`. 645 published entries normalise to 571
+canonical names; the normaliser splits combination products, expands parenthetical
+alternates, strips salt and ester qualifiers, and drops vaccines, devices and class terms.
+
+**That file is licensed CC BY-NC-SA 3.0 IGO and is NOT covered by this project's MIT
+licence.** Attribution, share-alike and non-commercial. See `LICENSE`.
+
+For commercial use, substitute your own list. `load(path=...)` accepts any newline-delimited
+file, and **RxNorm** from the US National Library of Medicine is the usual permissive
+alternative, with the added benefit of brand-to-generic mapping the EML does not carry.
+
 ## Limitations, stated rather than discovered
 
 - Synthetic notes are easier than real clinical text, which carries dictation errors,
@@ -124,5 +140,5 @@ Pluggable behind one interface. Nothing in the harness requires a hosted service
 corpus/       reference list, variant model, segment emitter, templates
 detectors/    backend interface and implementations
 score/        miss rate, over-redaction, per-tier recall
-wireframes/   design of the flow and the reporting surface, pre-code
+wireframes/   design sketches of the flow and the reporting surface
 ```
