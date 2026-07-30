@@ -13,6 +13,7 @@ from typing import Protocol, Sequence
 
 from ..corpus import Span
 from ..variants import Variant, HELD_OUT_FROM
+from ..data.eml_seed import QUALIFIER_WORDS
 
 
 class Detector(Protocol):
@@ -124,10 +125,14 @@ class DrugDenyList:
             and len(head) >= 6
             and head not in standalone
         )
+        # A stem match must cover a trailing salt qualifier or the span is only partly
+        # redacted. "morphine" inside "morphine sulfate" leaves `sulfate` on the page,
+        # which leaks nothing but is not a redacted span, and the scorer is strict.
+        salt = r"(?:[\s-]+(?:" + "|".join(QUALIFIER_WORDS) + r"))?"
         if anchorable:
             tail = r"".join(rf"(?:[\s-]+{re.escape(w)})?" for w in words[1:])
-            return re.escape(head) + tail
-        return r"[\s-]+".join(re.escape(w) for w in words)
+            return re.escape(head) + tail + salt
+        return r"[\s-]+".join(re.escape(w) for w in words) + salt
 
     def detect(self, text: str) -> list[Span]:
         return [Span(m.start(), m.end(), "DRUG") for m in self._re.finditer(text)]

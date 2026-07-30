@@ -29,26 +29,38 @@ A harness about reliability that was not reproducible would be a poor advertisem
 ## Current result
 
 ```
-corpus      60 synthetic notes · 571 canonical names · 1728 surface forms
-deny list   570 terms, tiers < 2, minus 1 colliding with a held-out form
-
+corpus      60 synthetic notes · 571 canonical names · 1795 surface forms
+deny list   567 terms, tiers < 2, minus 4 that collide with held-out forms
+drug spans  canon:26  case:26  ortho:26  typo:26  abbrev:26  salt:25  compnt:25
 MEDICATION — recall by surface-form difficulty
-arm                    canon   case  ortho   typo abbrev    all
-regex                     0%     0%     0%     0%     0%     0%
-regex + denylist        100%   100%     0%     0%     0%    40%
-presidio                  3%     0%     0%     0%     0%     1%
-presidio + denylist     100%   100%     0%     0%     0%    40%
-
+arm                    canon   case  ortho   typo abbrev   salt compnt    all
+-----------------------------------------------------------------------------
+regex                     0%     0%     0%     0%     0%     0%     0%     0%
+regex + denylist        100%   100%     0%     0%     0%   100%   100%    57%
+presidio                  0%     8%     0%     0%     0%     0%     0%     1%
+presidio + denylist     100%   100%     0%     0%     0%   100%   100%    57%
 CLASSICAL PII — recall by type, plus decoys wrongly removed
 arm                     NAME    DOB  PHONE  over-red
+----------------------------------------------------
 regex                     0%   100%   100%      100%
-presidio                 35%   100%    95%       95%
-presidio + denylist      35%   100%    95%       95%
+regex + denylist          0%   100%   100%      100%
+presidio                 42%   100%    97%       95%
+presidio + denylist      42%   100%    97%       95%
+RESIDUAL — medication still missed by the best arm (regex + denylist)
+    26  clinical_shorthand
+    10  INN_vs_USAN
+     8  sulfa_vs_sulpha
+     8  omission
+     8  INN_vs_BAN
+     6  doubling
+     6  transposition
+     6  keyboard_adjacency
 ```
 
-**A word list closes exactly the tiers it was handed and generalises to nothing.** No
-partial credit at any tier it was not shown. The residual is 36 clinical abbreviations,
-36 naming-authority divergences and 36 typos, none of which any string method reaches.
+**A word list closes exactly the tiers it was handed and generalises to nothing.** It
+reaches 100% on canonical forms, capitalisation, published salt forms and single
+components of multi-word names, and **0% on everything it was not shown**: naming-authority
+divergences, typos and clinical abbreviations. No partial credit anywhere.
 
 The naive phone pattern also removes every policy reference in every document, which is
 the over-redaction column at 100%.
@@ -128,8 +140,10 @@ result measures generalisation rather than who was briefed.
 | 2 | orthographic divergence | `amoxycillin` (INN vs BAN) | |
 | 3 | typo | `amoxicilin` | |
 | 4 | clinical abbreviation | `MTX`, `co-amox`, `GTN` | |
-| 5 | context-only | recoverable from `commenced 500mg TDS`, not from the token | *planned* |
-| 6 | quasi-identifier | no single identifying span | *planned* |
+| 5 | salt or ester form | `morphine sulfate`, taken from the published list | |
+| 6 | component only | `glargine` standing alone, without `insulin` | |
+| 7 | context-only | recoverable from `commenced 500mg TDS`, not the token | *planned* |
+| 8 | quasi-identifier | no single identifying span | *planned* |
 
 Variants carry their provenance. Documented divergences (INN / USAN / BAN) are cited,
 programmatic perturbations are reproducible, and anything generated is labelled as such.

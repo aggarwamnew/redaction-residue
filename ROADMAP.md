@@ -30,16 +30,21 @@ identical letters) was scored as a typo the deny list then "caught".
 
 ---
 
-### Surface classes the detector handles but the corpus does not yet test ⬜
+### Two more surface classes, now measured ✅
 
-Both were found while building slice 1. The deny list indexes the full phrase plus every
-distinctive token inside it, so `glargine 20 units nocte` is caught without the word
-insulin. **The corpus always writes the full canonical form, so that robustness is
-currently unmeasured**, which is a claim without evidence until these tiers exist.
+- [x] **component only** — `glargine` standing alone. The detector already handled it; the
+      corpus did not test it. Now tier 6, measured at 100%
+- [x] **salt and ester forms** — `morphine sulfate`, tier 5, taken from the published WHO
+      entries rather than invented. **This one was a defect, not an untested feature.** The
+      detector matched only the stem and left the qualifier on the page, which the coverage
+      rule correctly scored as a miss
 
-- [ ] **component only** — `glargine`, `lispro`, `clavulanic` standing alone
-- [ ] **salt and ester forms** — `morphine sulfate`, `morphine sulphate`, bare `morphine`.
-      Common in clinical text, and the sulfate/sulphate split is a second orthographic axis
+Two bugs surfaced while closing them, both the same shape as before:
+
+| Bug | Effect |
+|---|---|
+| Qualifier list duplicated in the detector, then drifted | `calcium`, `hydrobromide` and `salt` missing, so salt read 72% instead of 100% |
+| Typo perturbation could hit whitespace | `insulin  aspart` with a doubled space landed in the typo tier and matched, reading 4% |
 
 ---
 

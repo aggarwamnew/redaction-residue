@@ -8,13 +8,14 @@
 import argparse
 from collections import Counter
 
-from residue.data.eml_seed import load
+from residue.data.eml_seed import load, salt_forms
 from residue.variants import build as build_variants, HELD_OUT_FROM
 from residue.corpus import build as build_corpus
 from residue.detectors import Composite, DrugDenyList, Presidio, RegexPII
 from residue.score import score
 
-TIERS = {0: "canon", 1: "case", 2: "ortho", 3: "typo", 4: "abbrev"}
+TIERS = {0: "canon", 1: "case", 2: "ortho", 3: "typo", 4: "abbrev",
+         5: "salt", 6: "compnt"}
 LABELS = ["NAME", "DOB", "PHONE"]
 
 
@@ -29,7 +30,7 @@ def main() -> None:
     args = ap.parse_args()
 
     names = load()
-    variants = build_variants(names)
+    variants = build_variants(names, salts=salt_forms())
     docs = build_corpus(variants, n=args.docs)
 
     if args.sample:

@@ -37,13 +37,18 @@ _NOT_A_MEDICINE = re.compile(
 
 # Salt, ester and hydrate qualifiers. Clinical text usually drops them, so the stem is
 # what a detector will actually meet on the page.
-_QUALIFIER = re.compile(
-    r"\s+(sodium|potassium|calcium|magnesium|hydrochloride|hydrobromide|sulfate|sulphate"
-    r"|phosphate|acetate|succinate|tartrate|maleate|mesilate|mesylate|citrate|carbonate"
-    r"|gluconate|lactate|nitrate|stearate|palmitate|valerate|dipropionate|disoproxil"
-    r"|fumarate|besilate|base|salt)\b.*$",
-    re.IGNORECASE,
+#
+# ONE source of truth. The detector needs the same list to extend a stem match over a
+# trailing qualifier, and a duplicated copy silently drifted: calcium, hydrobromide and
+# salt were missing from it, so three salt forms scored as partial redactions.
+QUALIFIER_WORDS = (
+    "sodium", "potassium", "calcium", "magnesium", "hydrochloride", "hydrobromide",
+    "sulfate", "sulphate", "phosphate", "acetate", "succinate", "tartrate", "maleate",
+    "mesilate", "mesylate", "citrate", "carbonate", "gluconate", "lactate", "nitrate",
+    "stearate", "palmitate", "valerate", "dipropionate", "disoproxil", "fumarate",
+    "besilate", "base", "salt",
 )
+_QUALIFIER = re.compile(r"\s+(" + "|".join(QUALIFIER_WORDS) + r")\b.*$", re.IGNORECASE)
 
 
 # Class terms, devices and formulation descriptors. These appear in the published list as
@@ -104,6 +109,36 @@ propranolol pyrazinamide quinine rifampicin salbutamol senna simvastatin spirono
 sulfadiazine sulfamethoxazole sulfasalazine tamoxifen trimethoprim vancomycin warfarin
 zidovudine
 """
+
+
+def salt_forms(path: Path | None = None) -> dict[str, str]:
+    """Canonical name -> the published form carrying its salt or ester qualifier.
+
+    `normalise` strips these so the reference set holds stems, which is what clinical text
+    usually writes. But the published forms are real surface forms too, and taking them
+    from the source beats inventing them: "Morphine sulfate" is what the WHO list says.
+    """
+    source = path or (_EML if _EML.exists() else None)
+    if source is None:
+        return {}
+    out: dict[str, str] = {}
+    for line in source.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or _NOT_A_MEDICINE.match(line):
+            continue
+        if _QUALIFIER.search(line) and "+" not in line:
+            stem = _QUALIFIER.sub("", line).strip().lower()
+            stem = re.sub(r"[^a-z\- ]", "", stem).strip()
+            full = re.sub(r"[^A-Za-z\- ]", "", line).strip().lower()
+            # Keep only clean stem/full pairs: one extra qualifier word, and the stem
+            # must survive normalisation as a real name. Drops orphans like "calcium"
+            # (excluded as an element) and artefacts like "chlorine base compound".
+            if (stem and stem not in out and len(stem) > 3
+                    and full.startswith(stem)
+                    and len(full.split()) == len(stem.split()) + 1):
+                out[stem] = full
+    real = set(load(path))
+    return {k: v for k, v in out.items() if k in real}
 
 
 def load(path: Path | None = None) -> list[str]:

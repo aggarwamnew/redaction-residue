@@ -11,6 +11,8 @@ Tiers
 2  orthographic         amoxycillin        INN vs BAN vs USAN. Real, documented, not error.
 3  typo                 amoxicilin         transposition, doubling, omission
 4  abbreviation         MTX                unreachable by string similarity
+5  salt or ester        morphine sulfate   the published form, qualifier intact
+6  component only       glargine           one token of a multi-word name, standing alone
 
 Tiers 2 and above are held out from every detector that is given a word list, so the
 score measures generalisation rather than who was briefed.
@@ -79,6 +81,10 @@ def _typo(word: str, rng: random.Random) -> tuple[str, str]:
     for _ in range(8):
         kind = rng.choice(["transpose", "omit", "double", "adjacent"])
         i = rng.randrange(1, len(word) - 1)
+        # A doubled space is not a lexical typo. `insulin  aspart` was landing in the
+        # typo tier and matching, because the pattern allows one-or-more whitespace.
+        if not word[i].isalpha():
+            continue
         if kind == "transpose":
             out = word[:i] + word[i + 1] + word[i] + word[i + 2:]
         elif kind == "omit":
@@ -96,7 +102,12 @@ def _typo(word: str, rng: random.Random) -> tuple[str, str]:
     return word, "none"
 
 
-def variants_for(canonical: str, rng: random.Random) -> list[Variant]:
+_GENERIC_WORD = {"acid", "oxide", "chloride", "water", "sodium", "calcium",
+                 "potassium", "magnesium", "iron", "zinc", "b"}
+
+
+def variants_for(canonical: str, rng: random.Random,
+                 salts: dict[str, str] | None = None) -> list[Variant]:
     """Every surface form available for one canonical name, across all tiers."""
     out = [
         Variant(canonical, canonical, 0, "canonical"),
@@ -111,10 +122,19 @@ def variants_for(canonical: str, rng: random.Random) -> list[Variant]:
     if canonical in ABBREVIATION:
         surface, prov = ABBREVIATION[canonical]
         out.append(Variant(canonical, surface, 4, prov))
+    if salts and canonical in salts:
+        out.append(Variant(canonical, salts[canonical], 5, "published_salt_form"))
+    words = canonical.split()
+    if len(words) > 1:
+        for w in words[1:]:
+            if len(w) >= 6 and w not in _GENERIC_WORD:
+                out.append(Variant(canonical, w, 6, "component_only"))
+                break
     return out
 
 
-def build(names: list[str], seed: int = 7) -> list[Variant]:
+def build(names: list[str], seed: int = 7,
+          salts: dict[str, str] | None = None) -> list[Variant]:
     """The full variant set. Deterministic: a harness about reliability reproduces."""
     rng = random.Random(seed)
-    return [v for name in names for v in variants_for(name, rng)]
+    return [v for name in names for v in variants_for(name, rng, salts)]
