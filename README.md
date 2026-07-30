@@ -1,4 +1,4 @@
-# redaction-residue
+# Redaction Residue
 
 Measures what a redaction pipeline **leaves behind**.
 

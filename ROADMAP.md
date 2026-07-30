@@ -1,4 +1,4 @@
-# redaction-residue — roadmap
+# Redaction Residue — roadmap
 
 Built in slices. Each slice ends with something runnable that produces a result.
 
