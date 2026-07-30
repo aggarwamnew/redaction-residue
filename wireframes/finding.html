@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A gap in document redaction</title>
+<style>
+  :root{--bg:#fbfbfd;--panel:#fff;--ink:#16181d;--muted:#5f6672;--line:#e3e6ec;
+    --accent:#2563eb;--accent-soft:#eaf0ff;--flag:#dc2626;--flag-soft:#fdeaea;--bar:#16181d}
+  @media(prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a21;--ink:#e8eaef;--muted:#98a0ae;
+    --line:#262b35;--accent:#7aa2ff;--accent-soft:#182238;--flag:#f87171;--flag-soft:#2c1618;--bar:#e8eaef}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:880px;margin:0 auto;padding:52px 24px 80px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);background:var(--line);padding:3px 9px;border-radius:99px}
+  h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:16px 0 0}
+  .lede{font-size:19px;line-height:1.5;color:var(--ink);margin:18px 0 0;max-width:660px}
+  .lede b{background:var(--flag-soft);padding:1px 5px;border-radius:4px}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:34px 0 0}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+  .doc h3{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .doc pre{margin:0;font:13.5px/2.1 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+  .blk{background:var(--bar);color:transparent;border-radius:2px;user-select:none}
+  .left{background:var(--flag-soft);box-shadow:inset 0 -2px 0 var(--flag);border-radius:3px;padding:1px 3px;font-weight:600}
+
+  .after{font-size:13px;color:var(--muted);margin:12px 0 0;text-align:center}
+  .verdict{margin:30px 0 0;border-left:3px solid var(--flag);background:var(--flag-soft);
+    border-radius:0 10px 10px 0;padding:16px 20px;font-size:16px}
+  .verdict b{display:block;margin-bottom:4px}
+
+  h2{font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:40px 0 12px}
+  ul{margin:0;padding-left:20px}
+  li{margin-bottom:10px}
+  .fair{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:15px}
+  .foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;
+    display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="tag">illustration · figures not yet measured</span>
+  <h1>Redaction removes the patient. It leaves the diagnosis.</h1>
+
+  <p class="lede">Run a standard redaction tool over a medical note and it takes out the name, the date of birth
+  and the phone number. <b>It leaves every drug name in place.</b> In a patient record, the drugs are the
+  sensitive part.</p>
+
+  <div class="cols">
+    <div class="doc">
+      <h3>the note</h3>
+      <pre>Patient:     Aoife Byrne
+DOB:         14/03/1978
+Contact:     086 412 9930
+
+Medication:  amoxicillin 500mg TDS
+             MTX weekly, folate cover</pre>
+    </div>
+    <div class="doc">
+      <h3>after redaction</h3>
+      <pre>Patient:     <span class="blk">Aoife Byrne</span>
+DOB:         <span class="blk">14/03/1978</span>
+Contact:     <span class="blk">086 412 9930</span>
+
+Medication:  <span class="left">amoxicillin</span> 500mg TDS
+             <span class="left">MTX</span> weekly, folate cover</pre>
+    </div>
+  </div>
+  <p class="after">Left as it arrived. Right after redaction, with what survived marked.</p>
+
+  <div class="verdict">
+    <b>The document now passes a redaction check.</b>
+    It still says that somebody is on weekly methotrexate, which narrows them to a small group of
+    patients with a serious autoimmune condition.
+  </div>
+
+  <h2>Why it matters</h2>
+  <ul>
+    <li><b>The obligation is on the part that survived.</b> Health information carries a higher legal duty
+      under GDPR than a name or an address does, so the item left behind is the one carrying the greater risk.</li>
+    <li><b>Nobody finds out.</b> The tool reports success, the document looks redacted, and the failure is
+      invisible until it is somebody else's problem.</li>
+  </ul>
+
+  <h2>To be fair to the tools</h2>
+  <div class="fair">
+    This is not a defect in any particular product, and it would be wrong to present it as one.
+    Redaction tools look for personal identifiers, and a medicine is not an identifier. Every tool of this
+    kind behaves the same way, because they were all built to the same definition. <b>The definition is
+    what is out of date, not the software.</b>
+  </div>
+
+  <h2>What produced this</h2>
+  <ul>
+    <li>Synthetic medical notes, generated so that the correct answer is known in advance. No real patient data.</li>
+    <li>An off-the-shelf open-source redaction tool, run unmodified.</li>
+    <li>One evening.</li>
+  </ul>
+
+  <div class="foot">
+    <span>Built by Mohit Aggarwal</span>
+    <a href="/simple.html">how it was measured →</a>
+    <a href="/index.html">full method →</a>
+  </div>
+</div>
+</body>
+</html>

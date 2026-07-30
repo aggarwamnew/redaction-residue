@@ -1,0 +1,648 @@
+# WHO Model List of Essential Medicines, 24th list (September 2025)
+# Source: https://list.essentialmeds.org/  Licence: CC BY-NC-SA 3.0 IGO
+# Extracted 2026-07-30. Not covered by the tool licence; see residue/data/eml_seed.py
+BCG vaccine
+Ebola vaccine
+Japanese encephalitis vaccine
+Medicines for COVID-19
+Abacavir
+Abacavir + dolutegravir + lamivudine
+Abacavir + lamivudine
+Abiraterone
+Acamprosate calcium
+Acenocoumarol
+Acetazolamide
+Acetic acid
+Acetylcysteine
+Acetylsalicylic acid
+Acetylsalicylic acid + atorvastatin + ramipril
+Acetylsalicylic acid + simvastatin + ramipril + atenolol + hydrochlorothiazide
+Aciclovir
+Aclidinium
+Activated charcoal
+Adalimumab
+Afatinib
+Albendazole
+Alcohol based hand rub
+All-trans retinoic acid
+Allopurinol
+Alprostadil (prostaglandin E1)
+Alteplase
+Amidotrizoate
+Amikacin
+Amiloride
+Amiodarone
+Amitriptyline
+Amlodipine
+Amodiaquine - sulfadoxine + pyrimethamine
+Amoxicillin
+Amoxicillin + clavulanic acid
+Amphotericin B
+Ampicillin
+Anastrozole
+Anidulafungin
+Ansuvimab
+Anti-D immunoglobulin
+Anti-rabies immunoglobulin
+Anti-rabies virus monoclonal antibodies
+Anti-tetanus immunoglobulin
+Antivenom immunoglobulin
+Apixaban
+Aprepitant
+Aripiprazole
+Arpraziquantel
+Arsenic trioxide
+Artemether
+Artemether + lumefantrine
+Artesunate
+Artesunate + amodiaquine
+Artesunate + mefloquine
+Artesunate + pyronaridine
+Artesunate - sulfadoxine + pyrimethamine
+Ascorbic acid
+Asparaginase
+Atazanavir + ritonavir
+Atenolol
+Atezolizumab
+Atoltivimab + maftivimab + odesivimab
+Atorvastatin
+Atorvastatin + perindopril + amlodipine
+Atracurium
+Atropine
+Azathioprine
+Azithromycin
+Baclofen
+Barium sulfate
+Beclometasone
+Beclometasone + formoterol
+Bedaquiline
+Bendamustine
+Benzathine benzylpenicillin
+Benznidazole
+Benzoyl peroxide
+Benzyl benzoate
+Benzylpenicillin
+Beractant
+Betamethasone
+Bevacizumab
+Bicalutamide
+Biperiden
+Bisacodyl
+Bisoprolol
+Bleomycin
+Blinatumomab
+Bortezomib
+Bromocriptine
+Budesonide
+Budesonide + formoterol
+Budesonide + salmeterol
+Bumetanide
+Bupivacaine
+Buprenorphine
+Bupropion
+Cabergoline
+Caffeine citrate
+Calamine
+Calcipotriol
+Calcitriol
+Calcium
+Calcium folinate (leucovorin calcium)
+Calcium gluconate
+Canagliflozin
+Capecitabine
+Carbachol
+Carbamazepine
+Carbetocin
+Carbimazole
+Carboplatin
+Carvedilol
+Caspofungin
+Cefalexin
+Cefazolin
+Cefiderocol
+Cefixime
+Cefotaxime
+Ceftazidime
+Ceftazidime + avibactam
+Ceftolozane + tazobactam
+Ceftriaxone
+Cefuroxime
+Cemiplimab
+Certolizumab pegol
+Cetirizine
+Chlorambucil
+Chloramphenicol
+Chlorhexidine
+Chlorine base compound
+Chloroquine
+Chlorothiazide
+Chloroxylenol
+Chlorpromazine
+Chlortalidone
+Chlortetracycline
+Cholera vaccine
+Ciclesonide
+Ciclosporin
+Ciprofloxacin
+Cisplatin
+Cladribine
+Clarithromycin
+Clindamycin
+Clofazimine
+Clomifene
+Clomipramine
+Clopidogrel
+Clotrimazole
+Cloxacillin
+Clozapine
+Coagulation factor IX complex
+Coagulation factor IX, plasma-derived
+Coagulation factor IX, recombinant
+Coagulation factor VIII, plasma-derived
+Coagulation factor VIII, recombinant
+Coal tar
+Codeine
+Colecalciferol
+Colistin (injection)
+Compound sodium lactate solution
+Condoms
+Copper-containing intrauterine device
+Cryoprecipitate (native)
+Cryoprecipitate (pathogen-reduced)
+Cyclizine
+Cyclopentolate
+Cyclophosphamide
+Cycloserine
+Cytarabine
+Cytisine (cytisinicline)
+Dabigatran
+Dacarbazine
+Daclatasvir
+Daclatasvir + sofosbuvir
+Dactinomycin
+Dalteparin
+Dapagliflozin
+Dapsone
+Darbepoetin alfa
+Darunavir
+Dasatinib
+Daunorubicin
+Deferasirox
+Deferiprone
+Deferoxamine
+Delamanid
+Dengue vaccine
+Desmopressin
+Dexamethasone
+Dextran 70
+Diaphragms
+Diazepam
+Diazoxide
+Dicloxacillin
+Diethylcarbamazine
+Digoxin
+Dihydroartemisinin + piperaquine
+Diloxanide
+Dimercaprol
+Dinoprostone (prostaglandin E2)
+Diphtheria antitoxin
+Diphtheria vaccine
+Docetaxel
+Docusate sodium
+Dolasetron
+Dolutegravir
+Dolutegravir + lamivudine + tenofovir
+Dopamine
+Doxorubicin
+Doxorubicin (as pegylated liposomal)
+Doxycycline
+Dulaglutide
+Edoxaban
+Efavirenz
+Efavirenz + emtricitabine + tenofovir
+Efavirenz + lamivudine + tenofovir
+Eflornithine
+Eletriptan
+Elexacaftor + tezacaftor + ivacaftor
+Emicizumab
+Empagliflozin
+Emtricitabine + tenofovir
+Enalapril
+Enoxaparin
+Entecavir
+Enzalutamide
+Ephedrine
+Epinephrine
+Epoetin alfa
+Epoetin beta
+Epoetin theta
+Equine rabies immunoglobulin
+Ergocalciferol
+Ergometrine
+Erlotinib
+Erythromycin
+Erythropoiesis-stimulating agents
+Estradiol cypionate + medroxyprogesterone acetate
+Etanercept
+Ethambutol
+Ethambutol + isoniazid + pyrazinamide + rifampicin
+Ethambutol + isoniazid + rifampicin
+Ethanol
+Ethinylestradiol + etonogestrel
+Ethinylestradiol + levonorgestrel
+Ethinylestradiol + norethisterone
+Ethionamide
+Ethosuximide
+Etonogestrel-releasing implant
+Etoposide
+Everolimus
+Fentanyl
+Ferrous salt
+Ferrous salt + folic acid
+Fexinidazole
+Fexofenadine
+Filgrastim
+Flucloxacillin
+Fluconazole
+Flucytosine
+Fludarabine
+Fludrocortisone
+Fluorescein
+Fluoride
+Fluorouracil
+Fluoxetine
+Fluphenazine
+Flutamide
+Fluticasone
+Fluticasone + formoterol
+Fluticasone furoate + vilanterol
+Fluvastatin
+Folic acid
+Fomepizole
+Fosfomycin (injection)
+Fresh-frozen plasma
+Furosemide
+Gefitinib
+Gemcitabine
+Gentamicin
+Glass ionomer cement
+Glatiramer acetate
+Glecaprevir + pibrentasvir
+Gliclazide
+Glucagon
+Glucose
+Glucose + sodium chloride
+Glutaral
+Glycerol
+Glyceryl trinitrate
+Glycopyrronium
+Golimumab
+Goserelin
+Granisetron
+Griseofulvin
+Haemophilus influenzae type b vaccine
+Haloperidol
+Haloperidol decanoate
+Heparin sodium
+Hepatitis A vaccine
+Hepatitis B vaccine
+Hepatitis E vaccine
+Homatropine
+Human papilloma virus (HPV) vaccine
+Hydralazine
+Hydrochlorothiazide
+Hydrocortisone
+Hydromorphone
+Hydroxocobalamin
+Hydroxycarbamide (hydroxyurea)
+Hydroxychloroquine
+Hyoscine butylbromide
+Hyoscine hydrobromide
+Hypochlorous acid
+Ibrutinib
+Ibuprofen
+Ifosfamide
+Imatinib
+Imipenem + cilastatin
+Indapamide
+Indometacin
+Infliximab
+Influenza vaccine (seasonal)
+Insulin (analogue, long-acting)
+Insulin (analogue, rapid-acting)
+Insulin (human, intermediate-acting)
+Insulin (human, short-acting)
+Insulin aspart
+Insulin degludec
+Insulin detemir
+Insulin glargine
+Insulin glulisine
+Insulin lispro
+Intraperitoneal dialysis solution
+Iodine
+Iodine + potassium iodide (Lugol's solution)
+Iohexol
+Ipratropium bromide
+Irinotecan
+Isoflurane
+Isoniazid
+Isoniazid + pyrazinamide + rifampicin
+Isoniazid + pyridoxine + sulfamethoxazole + trimethoprim
+Isoniazid + rifampicin
+Isoniazid + rifapentine
+Isosorbide dinitrate
+Itraconazole
+Ivacaftor
+Ivermectin
+Kanamycin
+Ketamine
+Lactulose
+Lamivudine
+Lamivudine + tenofovir
+Lamivudine + zidovudine
+Lamotrigine
+Latanoprost
+Ledipasvir + sofosbuvir
+Lenalidomide
+Letrozole
+Leuprorelin
+Levamisole
+Levetiracetam
+Levodopa + benserazide
+Levodopa + carbidopa
+Levofloxacin
+Levonorgestrel
+Levonorgestrel-releasing implant
+Levothyroxine
+Lidocaine
+Lidocaine + epinephrine
+Linezolid
+Liraglutide
+Lisinopril + amlodipine
+Lisinopril + hydrochlorothiazide
+Lithium carbonate
+Loperamide
+Lopinavir + ritonavir
+Loratadine
+Lorazepam
+Losartan
+Lovastatin
+Magnesium sulfate
+Malaria vaccine
+Mannitol
+Measles vaccine
+Mebendazole
+Medroxyprogesterone acetate
+Mefloquine
+Meglumine antimoniate
+Meglumine iotroxate
+Melarsoprol
+Melphalan
+Meningococcal meningitis vaccine
+Mercaptopurine
+Meropenem
+Meropenem + vaborbactam
+Mesalazine
+Mesna
+Metformin
+Methadone
+Methimazole
+Methotrexate
+Methoxy polyethylene glycol-epoetin beta
+Methyldopa
+Methylergometrine
+Methylprednisolone
+Methylthioninium chloride
+Meticillin
+Metoclopramide
+Metoprolol
+Metronidazole
+Micafungin
+Miconazole
+Midazolam
+Mifepristone - misoprostol
+Miltefosine
+Misoprostol
+Mometasone
+Mometasone + formoterol
+Morphine
+Moxidectin
+Moxifloxacin
+Mpox vaccine
+Multiple micronutrient powder
+Multiple micronutrient supplement
+Mumps vaccine
+Mupirocin
+Nadroparin
+Nafcillin
+Naloxone
+Naltrexone
+Naproxen
+Natamycin
+Neostigmine
+Netilmicin
+Nevirapine
+Niclosamide
+Nicotinamide
+Nicotine replacement therapy
+Nifedipine
+Nifurtimox
+Nilotinib
+Nilutamide
+Nitrofurantoin
+Nitrous oxide
+Nivolumab
+Norethisterone
+Norethisterone enantate
+Normal immunoglobulin
+Nystatin
+Octreotide
+Ofloxacin
+Olanzapine
+Omeprazole
+Ondansetron
+Oral rehydration salts
+Oral rehydration salts - zinc sulfate
+Oseltamivir
+Oxacillin
+Oxaliplatin
+Oxamniquine
+Oxycodone
+Oxygen
+Oxytetracycline
+Oxytocin
+P-aminosalicylate sodium
+Paclitaxel
+Paliperidone
+Palonosetron
+Pancreatic enzymes
+Paracetamol (acetaminophen)
+Paromomycin
+Pegaspargase
+Pegfilgrastim
+Pembrolizumab
+Penicillamine
+Pentamidine
+Perindopril + amlodipine + indapamide
+Permethrin
+Pertussis vaccine
+Phenobarbital
+Phenoxymethylpenicillin
+Phenytoin
+Phytomenadione
+Pilocarpine
+Piperacillin + tazobactam
+Platelets
+Plazomicin
+Pneumococcal vaccine
+Podophyllotoxin
+Podophyllum resin
+Poliomyelitis vaccine
+Polygeline
+Polymyxin B (injection)
+Porcatant alfa
+Potassium chloride
+Potassium ferric hexacyanoferrate (Prussian blue)
+Potassium iodide
+Potassium permanganate
+Povidone iodine
+Pravastatin
+Praziquantel
+Precipitated sulfur
+Prednisolone
+Prednisone
+Pretomanid
+Primaquine
+Procaine benzylpenicillin
+Procarbazine
+Progesterone vaginal ring
+Propanol
+Propofol
+Propranolol
+Propylthiouracil
+Protamine sulfate
+Protionamide
+Pyrantel
+Pyrazinamide
+Pyridostigmine
+Pyridoxine
+Pyrimethamine
+Quetiapine
+Quinine
+Rabies vaccine
+Raltegravir
+Ranitidine
+Rasburicase
+Ravidasvir
+Ready to use therapeutic food
+Realgar-indigo naturalis formulation
+Red blood cells
+Resin-based composite (high-viscosity)
+Resin-based composite (low-viscosity)
+Respiratory syncytial virus vaccine
+Retinol
+Ribavirin
+Riboflavin
+Rifabutin
+Rifampicin
+Rifapentine
+Risperidone
+Ritonavir
+Rituximab
+Rivaroxaban
+Rotavirus vaccine
+Rubella vaccine
+Salbutamol
+Salicylic acid
+Selenium sulfide
+Semaglutide
+Senna
+Sevoflurane
+Silver diamine fluoride
+Silver sulfadiazine
+Simvastatin
+Sodium calcium edetate
+Sodium chloride
+Sodium hydrogen carbonate
+Sodium nitrite
+Sodium nitroprusside
+Sodium stibogluconate
+Sodium thiosulfate
+Sofosbuvir
+Sofosbuvir + velpatasvir
+Spectinomycin
+Spironolactone
+Streptokinase
+Streptomycin (injection)
+Succimer
+Sulfadiazine
+Sulfadoxine + pyrimethamine
+Sulfamethoxazole + trimethoprim
+Sulfasalazine
+Sumatriptan
+Sunscreen, broad-spectrum
+Suramin sodium
+Suxamethonium
+Tacalcitol
+Tacrolimus
+Tamoxifen
+Tedizolid
+Telmisartan + amlodipine
+Telmisartan + hydrochlorothiazide
+Tenofovir disoproxil fumarate
+Terbinafine
+Terbutaline
+Terizidone
+Testosterone
+Tetanus vaccine
+Tetracaine
+Tetracycline
+Thalidomide
+Thiamine
+Thiopental
+Tick-borne encephalitis vaccine
+Timolol
+Tinidazole
+Tioguanine
+Tiotropium bromide
+Tirzepatide
+Tobramycin
+Torasemide
+Tranexamic acid
+Trastuzumab
+Triamcinolone hexacetonide
+Triclabendazole
+Trihexyphenidyl
+Trimethoprim
+Triptorelin
+Tropicamide
+Tropisetron
+Tuberculin, purified protein derivative
+Typhoid vaccine
+Ulipristal
+Umeclidinium
+Urea
+Ustekinumab
+Valaciclovir
+Valganciclovir
+Valproic acid (sodium valproate)
+Valsartan + amlodipine + hydrochlorothiazide
+Vancomycin
+Varenicline
+Varicella vaccine
+Vecuronium
+Verapamil
+Vinblastine
+Vincristine
+Vinorelbine
+Voriconazole
+Warfarin
+Water for injection
+Whole blood
+Xylometazoline
+Yellow fever vaccine
+Zanubrutinib
+Zidovudine
+Zinc sulfate
+Zoledronic acid
+Zuclopenthixol decanoate

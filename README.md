@@ -1,0 +1,128 @@
+# redaction-residue
+
+Measures what a redaction pipeline **leaves behind**.
+
+Redaction tools report success. They do not report what they missed, and on the documents
+that matter most the miss is the whole risk. This is a harness for finding out.
+
+> **Status: slice 1 runs.** Corpus, scorer and two string arms are implemented and
+> measured against the WHO EML 24th list. The Presidio arm self-disables until installed,
+> so the headline claim below is stated but **not yet demonstrated** by this repo.
+> Illustrations in `wireframes/` remain labelled as illustrations.
+
+## Current result
+
+```
+corpus      60 synthetic notes · 571 canonical names · 1728 surface forms
+deny list   570 terms, tiers < 2, minus 1 colliding with a held-out form
+
+MEDICATION — recall by surface-form difficulty
+arm                 canon   case  ortho   typo abbrev    all
+regex                  0%     0%     0%     0%     0%     0%
+regex + denylist     100%   100%     0%     0%     0%    40%
+
+CLASSICAL PII
+arm                  NAME    DOB  PHONE  over-red
+regex                  0%   100%   100%      100%
+regex + denylist       0%   100%   100%      100%
+```
+
+**A word list closes exactly the tiers it was handed and generalises to nothing.** No
+partial credit at any tier it was not shown. The residual is 36 clinical abbreviations,
+36 naming-authority divergences and 36 typos, none of which any string method reaches.
+
+The naive phone pattern also removes every policy reference in every document, which is
+the over-redaction column at 100%.
+
+## The question it was built to answer
+
+Take a clinical note. Run a standard PII redaction tool over it. The patient name, date of
+birth and phone number are removed correctly.
+
+Every medication name survives.
+
+That is not a defect in any particular tool. Redaction tools look for personal identifiers,
+and a medicine is not an identifier, so every detector built to that definition behaves the
+same way. But under GDPR the medication list is precisely what makes the record
+special-category data. **The document passes a redaction check while still carrying the part
+that carries the obligation.**
+
+The definition is out of date, not the software. This harness measures the size of the gap.
+
+## How ground truth works
+
+The one design decision everything rests on: **documents are generated from tagged segments,
+so the answer key is a by-product of construction and nothing is ever labelled after the fact.**
+
+```python
+segments = [
+    ("Patient: ",     None),
+    ("Aoife Byrne",   "NAME"),
+    ("\nCommenced ",  None),
+    ("Amoxycillin",   "DRUG"),    # INN/BAN orthographic divergence
+    (" 500mg TDS.",   None),
+    ("\nPolicy ref: ",None),
+    ("087 221 0043",  "DECOY"),   # phone-shaped, not PII
+]
+```
+
+Offsets accumulate as segments are appended. Ground truth is exact rather than approximate,
+which is what makes a miss rate meaningful.
+
+## Two failure modes, scored separately
+
+| | What it is | Consequence |
+|---|---|---|
+| **Miss** | Sensitive content left in the document | A breach |
+| **Over-redaction** | A decoy removed, e.g. a phone-shaped policy number | A destroyed record |
+
+Most discussion of redaction covers only the first. The decoy entities exist so the second is
+measured too, because a detector aggressive enough to catch everything starts eating the
+document.
+
+## Difficulty tiers
+
+Detectors are scored per tier, and **tiers 2 and above are held out from every arm** so the
+result measures generalisation rather than who was briefed.
+
+| Tier | Class | Example |
+|---|---|---|
+| 0 | canonical | `amoxicillin` |
+| 1 | case and spacing | `Amoxicillin 500mg` |
+| 2 | orthographic divergence | `amoxycillin` (INN vs BAN) |
+| 3 | typo | `amoxicilin` |
+| 4 | clinical abbreviation | `MTX`, `co-amox`, `GTN` |
+| 5 | context-only | recoverable from `commenced 500mg TDS`, not from the token |
+| 6 | quasi-identifier | no single identifying span |
+
+Variants carry their provenance. Documented divergences (INN / USAN / BAN) are cited,
+programmatic perturbations are reproducible, and anything generated is labelled as such.
+Invented misspellings prove nothing.
+
+## Detector backends
+
+Pluggable behind one interface. Nothing in the harness requires a hosted service.
+
+- **exact** — regex plus an exact gazetteer built from the WHO Essential Medicines List
+- **fuzzy** — edit distance and phonetic matching, to measure how far string methods stretch
+- **presidio** — an off-the-shelf open-source detector, run unmodified
+- further adapters as they become available
+
+## Limitations, stated rather than discovered
+
+- Synthetic notes are easier than real clinical text, which carries dictation errors,
+  inconsistent structure and clinician shorthand. Scoring well here does not predict production.
+- Clinical de-identification is a mature research field with gold-standard corpora
+  (i2b2 2006 and 2014, n2c2). This does not replace them and does not claim to.
+- The gazetteer defines what counts as correct, so the measurement inherits its coverage.
+- **No real patient data is used or accepted.** Real records are special-category data under
+  GDPR Article 9. Every document here is generated.
+
+## Layout
+
+```
+corpus/       reference list, variant model, segment emitter, templates
+detectors/    backend interface and implementations
+score/        miss rate, over-redaction, per-tier recall
+wireframes/   design of the flow and the reporting surface, pre-code
+```

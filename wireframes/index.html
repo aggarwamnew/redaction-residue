@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redaction Completeness Harness — flow wireframe</title>
+<style>
+  :root{
+    --bg:#fbfbfd; --panel:#ffffff; --ink:#16181d; --muted:#5f6672; --line:#e3e6ec;
+    --accent:#2563eb; --accent-soft:#eaf0ff; --warn:#b45309; --warn-soft:#fff5e6;
+    --ok:#047857; --ok-soft:#e8f6f1; --mute-soft:#f3f4f7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1115; --panel:#171a21; --ink:#e8eaef; --muted:#98a0ae; --line:#262b35;
+      --accent:#7aa2ff; --accent-soft:#182238;
+      --warn:#f2b661; --warn-soft:#2a2113; --ok:#5ecfa6; --ok-soft:#12241e; --mute-soft:#1c202a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0 0 4px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:99px;margin-bottom:18px}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0}
+  .stage h2{font-size:15px;margin:0 0 2px;letter-spacing:-.01em}
+  .stage .n{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .stage p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+  .arrow{height:22px;display:flex;align-items:center;justify-content:center;color:var(--line);font-size:18px}
+  .arrow span{color:var(--muted);opacity:.55}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--mute-soft)}
+  .card b{display:block;font-size:12.5px;margin-bottom:3px}
+  .card span{font-size:12px;color:var(--muted)}
+
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:var(--mute-soft);border:1px solid var(--line);border-radius:9px;
+    padding:13px 15px;overflow-x:auto;font-size:12.5px;margin:12px 0 0;line-height:1.5}
+  .kv{font-size:12.5px;color:var(--muted)}
+
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);
+    border-radius:0 9px 9px 0;padding:12px 16px;margin:22px 0;font-size:13.5px}
+  .callout b{color:var(--ink)}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+  .scroll{overflow-x:auto}
+  .pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;
+    background:var(--mute-soft);border:1px solid var(--line);color:var(--muted);margin-right:5px}
+  .pill.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+  .pill.off{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+  footer{margin-top:40px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="tag">wireframe · not built yet</span>
+  <h1>Redaction Completeness Harness</h1>
+  <p class="sub">Measures what a PII detector <em>misses</em>, and what it <em>over-redacts</em>, by difficulty class.</p>
+  <p class="sub" style="font-size:13px">Ground truth is emitted, never annotated. Detector-agnostic. Runs end to end with zero external API access.</p>
+
+  <div class="callout">
+    <b>The one design decision everything rests on.</b> Documents are built from tagged segments, so spans and
+    boxes fall out of generation arithmetically. Nothing is ever labelled after the fact, which is why the
+    ground truth is exact rather than approximate.
+  </div>
+
+  <!-- 1 -->
+  <div class="stage">
+    <div class="n">Stage 1 · reference</div>
+    <h2>WHO Essential Medicines List</h2>
+    <p>~500 INN entries. Free, authoritative, citable, small enough to hold in memory. This is the reference set, not the test set.</p>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 2 -->
+  <div class="stage">
+    <div class="n">Stage 2 · variant generator &nbsp;·&nbsp; build time only</div>
+    <h2>Perturbation model</h2>
+    <p>Each variant is tagged with its provenance and difficulty class. This is where the model is used, once, offline. Nothing downstream contains a model.</p>
+    <div class="cols">
+      <div class="card"><b>Documented</b><span>INN / USAN / BAN divergence. ciclosporin ↔ cyclosporine. Real and citable.</span></div>
+      <div class="card"><b>Programmatic</b><span>Keyboard adjacency, transposition, doubling, omission, OCR confusion pairs.</span></div>
+      <div class="card"><b>Model-generated</b><span>Phonetic error and clinical shorthand. MTX, co-amox, GTN.</span></div>
+    </div>
+<pre>{ "canonical": "amoxicillin",
+  "surface":   "amoxycillin",
+  "class":     "orthographic_divergence",
+  "provenance":"INN_vs_BAN",
+  "tier":       2 }</pre>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 3 -->
+  <div class="stage">
+    <div class="n">Stage 3 · synthesiser</div>
+    <h2>Segment emitter</h2>
+    <p>Templates emit <code>(text, label)</code> pairs. Offsets accumulate as segments are appended, so truth is a by-product of construction.</p>
+<pre>segments = [
+  ("Patient: ",     None),
+  ("Aoife Byrne",   "NAME"),
+  ("\nContact: ",   None),
+  ("086 412 9930",  "PHONE"),
+  ("\nCommenced ",  None),
+  ("Amoxycillin",   "DRUG"),    # tier 2 variant
+  (" 500mg TDS.",   None),
+  ("\nPolicy ref: ",None),
+  ("087 221 0043",  "DECOY"),   # phone-shaped, NOT PII
+]</pre>
+    <p style="margin-top:10px"><span class="pill">discharge summary</span><span class="pill">prescription</span><span class="pill">referral letter</span><span class="pill">lab report</span><span class="pill">prior-auth form</span></p>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 4 -->
+  <div class="stage">
+    <div class="n">Stage 4 · renderer</div>
+    <h2>PDF + bounding boxes, same pass</h2>
+    <p>Boxes are captured <em>as each entity is drawn</em>, so truth and prediction end up in one coordinate space. This is what makes comparison against a box-returning API tractable.</p>
+    <div class="cols">
+      <div class="card"><b>Digital PDF</b><span>Selectable text layer. The easy case.</span></div>
+      <div class="card"><b>Rasterised PDF</b><span>200dpi, slight rotation, noise. The OCR case where detectors fail.</span></div>
+      <div class="card"><b>truth.json</b><span>label, tier, char span, page, bbox.</span></div>
+    </div>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 5 -->
+  <div class="stage">
+    <div class="n">Stage 5 · detection arms &nbsp;·&nbsp; pluggable</div>
+    <h2>Three backends behind one interface</h2>
+    <div class="cols">
+      <div class="card"><b>A · baseline <span class="pill on">no key</span></b><span>Regex + exact gazetteer. Deliberately given only tiers 0–1.</span></div>
+      <div class="card"><b>B · fuzzy <span class="pill on">no key</span></b><span>Edit distance + phonetic. Measures how far string methods stretch.</span></div>
+      <div class="card"><b>C · Nitro adapter <span class="pill off">needs access</span></b><span><code>PII Bounding Boxes</code> endpoint. One backend, not the point.</span></div>
+    </div>
+    <p style="margin-top:12px"><b>Tiers 2 and above are held out from every arm.</b> Nobody is told about them, so the score measures generalisation rather than who was briefed.</p>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 6 -->
+  <div class="stage">
+    <div class="n">Stage 6 · scorer</div>
+    <h2>Two failure modes, scored separately</h2>
+    <div class="cols">
+      <div class="card"><b>Miss rate</b><span>PII left in the document. A breach.</span></div>
+      <div class="card"><b>Over-redaction</b><span>Decoys removed. A destroyed document.</span></div>
+      <div class="card"><b>Residual band</b><span>What no arm reached. The only place a model is justified.</span></div>
+    </div>
+  </div>
+  <div class="arrow"><span>↓</span></div>
+
+  <!-- 7 -->
+  <div class="stage">
+    <div class="n">Stage 7 · report &nbsp;·&nbsp; the artifact</div>
+    <h2>Recall by difficulty tier</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Tier</th><th>Example</th><th class="num">A · exact</th><th class="num">B · fuzzy</th><th class="num">C · Nitro</th></tr></thead>
+      <tbody>
+        <tr><td>0 · canonical</td><td>amoxicillin</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>1 · case / spacing</td><td>Amoxicillin 500mg</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>2 · orthographic</td><td>amoxycillin</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>3 · typo</td><td>amoxicilin</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>4 · abbreviation</td><td>co-amox, MTX</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>5 · context-only</td><td>"commenced 500mg TDS"</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>6 · quasi-identifier</td><td>no single identifying span</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:12px"><b>Deliberately empty.</b> Filling these in with invented numbers is the one thing that would make the artifact worthless.</p>
+  </div>
+
+  <div class="callout warn">
+    <b>Stated limitations, in the README, not discovered by a reviewer.</b>
+    Synthetic notes are easier than real clinical text. Clinical de-identification is a mature field with
+    gold-standard corpora (i2b2 2006 / 2014, n2c2) and this does not replace them. The gazetteer defines what
+    "correct" means, so the measurement inherits its coverage. No real patient data is used or accepted.
+  </div>
+
+  <footer>
+    v1 scope: stages 1–3, 5A, 5B, 6, 7 on digital PDFs. Rasterised path and the Nitro adapter are v2.<br>
+    The report must be producible with arm C switched off, or a third party owns the timeline.
+  </footer>
+</div>
+</body>
+</html>

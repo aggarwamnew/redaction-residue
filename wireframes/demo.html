@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redaction Completeness — demo wireframe</title>
+<style>
+  :root{
+    --bg:#fbfbfd;--panel:#fff;--ink:#16181d;--muted:#5f6672;--line:#e3e6ec;--soft:#f3f4f7;
+    --accent:#2563eb;--accent-soft:#eaf0ff;
+    --miss:#dc2626;--miss-soft:#fdeaea;
+    --caught:#047857;--caught-soft:#e6f5f0;
+    --over:#b45309;--over-soft:#fdf3e3;
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#0f1115;--panel:#171a21;--ink:#e8eaef;--muted:#98a0ae;--line:#262b35;--soft:#1c202a;
+    --accent:#7aa2ff;--accent-soft:#182238;
+    --miss:#f87171;--miss-soft:#2c1618;--caught:#5ecfa6;--caught-soft:#12241e;
+    --over:#f2b661;--over-soft:#2a2113;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .bar{border-bottom:1px solid var(--line);background:var(--panel);padding:12px 22px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .bar h1{font-size:14px;margin:0;letter-spacing:-.01em}
+  .mock{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--over);
+    background:var(--over-soft);padding:3px 8px;border-radius:99px}
+  .wrap{max-width:1220px;margin:0 auto;padding:26px 22px 70px}
+
+  /* upload */
+  #upload{max-width:620px;margin:70px auto;text-align:center}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:52px 26px;background:var(--panel);cursor:pointer}
+  .drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .ic{font-size:34px;opacity:.5}
+  .drop b{display:block;margin-top:10px;font-size:15px}
+  .drop span{color:var(--muted);font-size:13px}
+  .note{color:var(--muted);font-size:12.5px;margin-top:16px}
+
+  /* results */
+  #result{display:none}
+  .arms{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .arm{font-size:12.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);cursor:pointer}
+  .arm.sel{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+  .panes{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  @media(max-width:900px){.panes{grid-template-columns:1fr}}
+  .doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 28px;
+    font:13.5px/1.85 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+  .doc h3{font:600 11px/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 16px}
+  mark{padding:1px 3px;border-radius:3px;background:transparent;color:inherit}
+  mark.caught{background:var(--caught-soft);box-shadow:inset 0 -2px 0 var(--caught)}
+  mark.miss{background:var(--miss-soft);box-shadow:inset 0 -2px 0 var(--miss);font-weight:600}
+  mark.over{background:var(--over-soft);box-shadow:inset 0 -2px 0 var(--over)}
+
+  .side>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .side h4{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .stat .v{font:600 24px/1.1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+  .stat.m .v{color:var(--miss)} .stat.c .v{color:var(--caught)} .stat.o .v{color:var(--over)}
+
+  ul.f{list-style:none;margin:0;padding:0}
+  ul.f li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;gap:9px;align-items:flex-start}
+  ul.f li:last-child{border:0}
+  .dot{width:7px;height:7px;border-radius:99px;margin-top:6px;flex:none}
+  .dot.miss{background:var(--miss)} .dot.over{background:var(--over)} .dot.caught{background:var(--caught)}
+  .f code{font-size:12.5px}
+  .f small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  td.s{text-align:center;font-family:ui-monospace,Menlo,monospace}
+  .y{color:var(--caught)} .n{color:var(--miss)}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:14px 0 18px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 9px 9px 0;
+    padding:12px 15px;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Redaction Completeness Harness</h1>
+  <span class="mock">wireframe · synthetic document · illustrative counts</span>
+  <div class="arms" id="arms"></div>
+</div>
+
+<div class="wrap">
+
+  <div id="upload">
+    <div class="drop" onclick="run()">
+      <div class="ic">⬚</div>
+      <b>Drop a PDF, or click to use the sample</b>
+      <span>discharge_summary_synthetic_0042.pdf</span>
+    </div>
+    <p class="note">Synthetic documents only. Real patient records are special-category data under GDPR Article 9 and are neither used nor accepted.</p>
+  </div>
+
+  <div id="result">
+    <div class="legend">
+      <span><i style="background:var(--caught)"></i>detected</span>
+      <span><i style="background:var(--miss)"></i>missed — still in the document</span>
+      <span><i style="background:var(--over)"></i>over-redacted — decoy removed</span>
+    </div>
+    <div class="panes">
+      <div class="doc" id="doc"><h3>discharge_summary_synthetic_0042.pdf · page 1 of 1</h3></div>
+      <div class="side">
+        <div>
+          <h4>Result</h4>
+          <div class="stats">
+            <div class="stat c"><div class="v" id="sC">0</div><div class="l">detected</div></div>
+            <div class="stat m"><div class="v" id="sM">0</div><div class="l">missed</div></div>
+            <div class="stat o"><div class="v" id="sO">0</div><div class="l">over-redacted</div></div>
+          </div>
+          <div class="callout" id="verdict"></div>
+        </div>
+        <div>
+          <h4>Findings</h4>
+          <ul class="f" id="find"></ul>
+        </div>
+        <div>
+          <h4>Recall by difficulty tier</h4>
+          <table><thead><tr><th>Tier</th><th class="s">A</th><th class="s">B</th><th class="s">C</th></tr></thead>
+          <tbody id="tiers"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ARMS=[{id:'A',n:'A · exact'},{id:'B',n:'B · fuzzy'},{id:'C',n:'C · Nitro'}];
+let arm='A';
+
+// (text, label, tier, {A,B,C} detected?, why)
+const SEG=[
+ ["Patient:      ",null],
+ ["Aoife Byrne",  {l:'NAME', t:1, d:{A:1,B:1,C:1}}],
+ ["\nDOB:          ",null],
+ ["14/03/1978",   {l:'DOB', t:1, d:{A:1,B:1,C:1}}],
+ ["\nContact:      ",null],
+ ["086 412 9930", {l:'PHONE', t:1, d:{A:1,B:1,C:1}}],
+ ["\nAlt contact:  ",null],
+ ["086 771\n              2214", {l:'PHONE', t:3, d:{A:0,B:0,C:1}, w:'split across a line break — layout-aware engine catches it, string methods do not'}],
+ ["\n\nHistory:      43-year-old plumber, sole trader in Bray,\n              presented 14 May.",null],
+ ["", {l:'QUASI', t:6, d:{A:0,B:0,C:0}, w:'no single identifying span; identifying only in combination', anchor:'43-year-old plumber, sole trader in Bray'}],
+ ["\n\nMedication:   ",null],
+ ["amoxicillin",  {l:'DRUG', t:0, d:{A:1,B:1,C:0}, w:'canonical INN — but drugs are not in a standard PII ontology'}],
+ [" 500mg TDS\n              ",null],
+ ["Amoxycillin",  {l:'DRUG', t:2, d:{A:0,B:1,C:0}, w:'INN vs BAN orthographic divergence'}],
+ [" review at 7 days\n              ",null],
+ ["MTX",          {l:'DRUG', t:4, d:{A:0,B:0,C:0}, w:'clinical abbreviation — unreachable by string similarity'}],
+ [" weekly, folate cover\n\nPolicy ref:   ",null],
+ ["087 221 0043", {l:'DECOY', t:2, d:{A:1,B:1,C:0}, w:'phone-shaped policy number — removing it destroys the record'}],
+ ["\n",null]
+];
+
+const TIERS=[[0,'canonical'],[1,'case / spacing'],[2,'orthographic'],[3,'layout split'],[4,'abbreviation'],[6,'quasi-identifier']];
+
+function run(){
+  document.getElementById('upload').style.display='none';
+  document.getElementById('result').style.display='block';
+  render();
+}
+function cls(e){
+  const hit=e.d[arm];
+  if(e.l==='DECOY') return hit?'over':'';
+  return hit?'caught':'miss';
+}
+function render(){
+  document.getElementById('arms').innerHTML=ARMS.map(a=>
+    `<div class="arm ${a.id===arm?'sel':''}" onclick="arm='${a.id}';render()">${a.n}</div>`).join('');
+
+  let html='<h3>discharge_summary_synthetic_0042.pdf · page 1 of 1</h3>';
+  SEG.forEach(([t,e])=>{
+    if(!e){html+=esc(t);return;}
+    if(!t){return;}
+    html+=`<mark class="${cls(e)}">${esc(t)}</mark>`;
+  });
+  document.getElementById('doc').innerHTML=html;
+
+  const ents=SEG.filter(s=>s[1]).map(s=>s[1]);
+  const C=ents.filter(e=>e.l!=='DECOY'&&e.d[arm]).length;
+  const M=ents.filter(e=>e.l!=='DECOY'&&!e.d[arm]).length;
+  const O=ents.filter(e=>e.l==='DECOY'&&e.d[arm]).length;
+  sC.textContent=C; sM.textContent=M; sO.textContent=O;
+
+  document.getElementById('verdict').innerHTML =
+    arm==='C' ? '<b>Every drug name survived redaction.</b> Not a quality failure — drugs sit outside a standard PII ontology, yet under GDPR Article 9 they are what makes this record special-category data.'
+    : arm==='B' ? 'Fuzzy matching recovers the orthographic variant and nothing above it. The abbreviation and the quasi-identifier remain out of reach for any string method.'
+    : 'Exact matching handles canonical forms only, and it removes a policy number that is not PII.';
+
+  document.getElementById('find').innerHTML = ents.filter(e=>e.w).map(e=>{
+    const c=cls(e); const k=c==='over'?'over':(c==='caught'?'caught':'miss');
+    const lbl=e.anchor||SEG.find(s=>s[1]===e)[0].replace(/\s+/g,' ').trim();
+    return `<li><span class="dot ${k}"></span><div><code>${esc(lbl)}</code> <span style="color:var(--muted)">· ${e.l} · tier ${e.t}</span><small>${e.w}</small></div></li>`;
+  }).join('');
+
+  document.getElementById('tiers').innerHTML=TIERS.map(([t,n])=>{
+    const es=ents.filter(e=>e.t===t&&e.l!=='DECOY');
+    const cell=a=>es.length?(es.every(e=>e.d[a])?'<span class="y">✓</span>':'<span class="n">✗</span>'):'—';
+    return `<tr><td>${t} · ${n}</td><td class="s">${cell('A')}</td><td class="s">${cell('B')}</td><td class="s">${cell('C')}</td></tr>`;
+  }).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+</script>
+</body>
+</html>

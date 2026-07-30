@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redaction gap — minimal demo</title>
+<style>
+  :root{
+    --bg:#fbfbfd;--panel:#fff;--ink:#16181d;--muted:#5f6672;--line:#e3e6ec;--soft:#f3f4f7;
+    --accent:#2563eb;--accent-soft:#eaf0ff;
+    --miss:#dc2626;--miss-soft:#fdeaea;--caught:#047857;--caught-soft:#e6f5f0;
+    --over:#b45309;--over-soft:#fdf3e3;
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#0f1115;--panel:#171a21;--ink:#e8eaef;--muted:#98a0ae;--line:#262b35;--soft:#1c202a;
+    --accent:#7aa2ff;--accent-soft:#182238;
+    --miss:#f87171;--miss-soft:#2c1618;--caught:#5ecfa6;--caught-soft:#12241e;
+    --over:#f2b661;--over-soft:#2a2113;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .bar{border-bottom:1px solid var(--line);background:var(--panel);padding:12px 22px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .bar h1{font-size:14px;margin:0}
+  .mock{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--over);
+    background:var(--over-soft);padding:3px 8px;border-radius:99px}
+  .bar a{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  .wrap{max-width:1060px;margin:0 auto;padding:26px 22px 60px}
+
+  #upload{max-width:560px;margin:64px auto;text-align:center}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:46px 24px;background:var(--panel);cursor:pointer}
+  .drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .ic{font-size:32px;opacity:.5}
+  .drop b{display:block;margin-top:10px}
+  .drop span{color:var(--muted);font-size:13px}
+  .note{color:var(--muted);font-size:12.5px;margin-top:14px}
+
+  #result{display:none}
+  .arms{display:flex;gap:6px}
+  .arm{font-size:12.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);cursor:pointer}
+  .arm.sel{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+  .panes{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+  @media(max-width:860px){.panes{grid-template-columns:1fr}}
+  .doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 26px;
+    font:13.5px/2 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+  .doc h3{font:600 11px/1 -apple-system,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 16px}
+  mark{padding:1px 3px;border-radius:3px;background:transparent}
+  mark.caught{background:var(--caught-soft);box-shadow:inset 0 -2px 0 var(--caught)}
+  mark.miss{background:var(--miss-soft);box-shadow:inset 0 -2px 0 var(--miss);font-weight:600}
+  mark.over{background:var(--over-soft);box-shadow:inset 0 -2px 0 var(--over)}
+
+  .side>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .side h4{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .stat .v{font:600 24px/1.1 ui-monospace,Menlo,monospace}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+  .stat.m .v{color:var(--miss)}.stat.c .v{color:var(--caught)}.stat.o .v{color:var(--over)}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);
+    border-radius:0 9px 9px 0;padding:12px 15px;font-size:13px;margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  td.s{text-align:center;font-family:ui-monospace,Menlo,monospace}
+  .y{color:var(--caught)}.n{color:var(--miss)}.o{color:var(--over)}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:0 0 16px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  .scope{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .scope h4{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .scope .g{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.scope .g{grid-template-columns:1fr}}
+  .scope ul{margin:0;padding-left:18px;font-size:13px}
+  .scope li{margin-bottom:6px}
+  .scope li span{color:var(--muted);font-size:12.5px}
+  .keep b{color:var(--caught)} .cut b{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Redaction gap · minimal</h1>
+  <span class="mock">wireframe · synthetic note · expected, not measured</span>
+  <a href="/demo.html">full version →</a>
+</div>
+
+<div class="wrap">
+  <div id="upload">
+    <div class="drop" onclick="run()">
+      <div class="ic">⬚</div>
+      <b>Click to load the sample note</b>
+      <span>note_0042.txt · plain text, no PDF</span>
+    </div>
+    <p class="note">Synthetic only. Real records are Article 9 special-category data and are neither used nor accepted.</p>
+  </div>
+
+  <div id="result">
+    <div class="legend">
+      <span><i style="background:var(--caught)"></i>detected</span>
+      <span><i style="background:var(--miss)"></i>missed</span>
+      <span><i style="background:var(--over)"></i>over-redacted</span>
+      <div class="arms" id="arms" style="margin-left:auto"></div>
+    </div>
+
+    <div class="panes">
+      <div class="doc" id="doc"></div>
+      <div class="side">
+        <div>
+          <h4>Result</h4>
+          <div class="stats">
+            <div class="stat c"><div class="v" id="sC">0</div><div class="l">detected</div></div>
+            <div class="stat m"><div class="v" id="sM">0</div><div class="l">missed</div></div>
+            <div class="stat o"><div class="v" id="sO">0</div><div class="l">over-redacted</div></div>
+          </div>
+          <div class="callout" id="verdict"></div>
+        </div>
+        <div>
+          <h4>Per entity</h4>
+          <table><thead><tr><th>Span</th><th>Type</th><th class="s">gazetteer</th><th class="s">Presidio</th></tr></thead>
+          <tbody id="rows"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope">
+      <h4>What this version is</h4>
+      <div class="g">
+        <div class="keep">
+          <ul>
+            <li><b>Kept ·</b> ground truth by construction <span>— the methodology</span></li>
+            <li><b>Kept ·</b> a decoy <span>— over-redaction is the second failure mode and it is nearly free to measure</span></li>
+            <li><b>Kept ·</b> one canonical drug and one abbreviation <span>— control, and the residual band</span></li>
+            <li><b>Kept ·</b> a real off-the-shelf detector <span>— Presidio, local, no key, no waiting</span></li>
+          </ul>
+        </div>
+        <div class="cut">
+          <ul>
+            <li><b>Cut ·</b> PDF rendering and bounding boxes <span>— existed only for a box-returning API</span></li>
+            <li><b>Cut ·</b> the fuzzy arm and the orthographic tier <span>— adds a tier, not an insight</span></li>
+            <li><b>Cut ·</b> line-split phone, quasi-identifier <span>— second-order once the ontology gap lands</span></li>
+            <li><b>Cut ·</b> five templates, rasterised variant <span>— presentation, not finding</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ARMS=[{id:'A',n:'exact gazetteer'},{id:'B',n:'Presidio'}];
+let arm='B';
+const SEG=[
+ ["Patient:     ",null],
+ ["Aoife Byrne", {l:'NAME',  d:{A:0,B:1}}],
+ ["\nDOB:         ",null],
+ ["14/03/1978",  {l:'DOB',   d:{A:1,B:1}}],
+ ["\nContact:     ",null],
+ ["086 412 9930",{l:'PHONE', d:{A:1,B:1}}],
+ ["\n\nMedication:  ",null],
+ ["amoxicillin", {l:'DRUG',  d:{A:1,B:0}}],
+ [" 500mg TDS\n             ",null],
+ ["MTX",         {l:'DRUG',  d:{A:0,B:0}}],
+ [" weekly, folate cover\n\nPolicy ref:  ",null],
+ ["087 221 0043",{l:'DECOY', d:{A:1,B:1}}],
+ ["\n",null]
+];
+function run(){upload.style.display='none';result.style.display='block';render();}
+function cls(e){return e.l==='DECOY'?(e.d[arm]?'over':''):(e.d[arm]?'caught':'miss');}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  arms.innerHTML=ARMS.map(a=>`<div class="arm ${a.id===arm?'sel':''}" onclick="arm='${a.id}';render()">${a.n}</div>`).join('');
+  let h='<h3>note_0042.txt</h3>';
+  SEG.forEach(([t,e])=>{h+= e?`<mark class="${cls(e)}">${esc(t)}</mark>`:esc(t);});
+  doc.innerHTML=h;
+  const es=SEG.filter(s=>s[1]);
+  sC.textContent=es.filter(([t,e])=>e.l!=='DECOY'&&e.d[arm]).length;
+  sM.textContent=es.filter(([t,e])=>e.l!=='DECOY'&&!e.d[arm]).length;
+  sO.textContent=es.filter(([t,e])=>e.l==='DECOY'&&e.d[arm]).length;
+  verdict.innerHTML = arm==='B'
+    ? '<b>Presidio beats the gazetteer on every classical PII type, and misses every drug.</b> Correctly so — medication is not in a PII ontology. Under Article 9 it is exactly what makes this note special-category data.'
+    : 'A list catches only what it was told about. It also removes a policy number that is not PII.';
+  rows.innerHTML=es.map(([t,e])=>{
+    const c=a=> e.l==='DECOY' ? (e.d[a]?'<span class="o">over</span>':'<span class="y">ok</span>')
+                              : (e.d[a]?'<span class="y">✓</span>':'<span class="n">✗</span>');
+    return `<tr><td><code>${esc(t.trim())}</code></td><td>${e.l}</td><td class="s">${c('A')}</td><td class="s">${c('B')}</td></tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
