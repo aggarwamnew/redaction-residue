@@ -5,14 +5,21 @@ Measures what a redaction pipeline **leaves behind**.
 Redaction tools report success. They do not report what they missed, and on the documents
 that matter most the miss is the whole risk. This is a harness for finding out.
 
-> **Status: slice 1 complete, measured.** Figures below are output, not illustration.
+> **Status: slices 1 to 4 complete, measured.** Figures below are output, not illustration.
 > Diagrams in `wireframes/` are design sketches and are labelled as such.
+> Deployment notes for the demo are in [`DEPLOY.md`](DEPLOY.md).
 
 ## Running it
 
 ```bash
-python3 run.py             # every available arm
-python3 run.py --sample    # one generated note with its answer key
+python3 run.py                    # text mode: every available arm
+python3 run.py --sample           # one generated note with its answer key
+
+python3 run_documents.py          # document mode: render, redact, see what survives
+python3 run_documents.py --vendor # include the metered commercial arm (opt-in)
+
+python3 service/build_samples.py  # precompute the demo's bundled samples
+python3 service/app.py            # the demo, on :8080
 ```
 
 No dependencies for the string arms. The Presidio arm self-disables with an install hint
@@ -64,6 +71,81 @@ divergences, typos and clinical abbreviations. No partial credit anywhere.
 
 The naive phone pattern also removes every policy reference in every document, which is
 the over-redaction column at 100%.
+
+## Does it survive contact with a document?
+
+Slice 1 asked whether a detector reported a span. Document mode asks the question a data
+controller actually has: **after redacting, is the text still in the file?** Render to PDF,
+run the detector, remove what it found, extract the text back out, and see what is left.
+
+```
+corpus      30 documents · discharge_summary 10 · lab_report 10 · referral_letter 10
+
+MEDICATION STILL EXTRACTABLE AFTER REDACTION
+arm                    canon   case  ortho   typo abbrev   salt compnt    all
+-----------------------------------------------------------------------------
+regex                     0%     0%     0%     0%     0%     0%     0%     0%
+regex + denylist        100%   100%     0%     0%     0%   100%   100%    57%
+presidio                  0%     0%     0%     8%     0%     0%     0%     1%
+presidio + denylist     100%   100%     0%     8%     0%   100%   100%    58%
+```
+
+The finding holds at the file level, and the document-mode scorer is **validated against
+slice 1** arm by arm on an identical corpus. Two independent paths, character coverage and
+render-redact-extract, agreeing exactly.
+
+**Layout drives detection, which one template could never have shown.** Same detector, same
+generated names:
+
+```
+discharge_summary   NAME  47%      Patient:      Maeve Fitzgerald
+referral_letter     NAME 100%      Thank you for seeing Maeve Kelly, born ...
+lab_report          NAME 100%      Name        : Maeve Byrne
+```
+
+A name after a label is found less than half the time; the same name in prose is found
+every time.
+
+## What approximate matching costs
+
+Two of the missed tiers are reachable by string similarity. The question is not whether
+fuzzy matching catches more — it obviously does — but what it destroys. Measured against
+**216,321 ordinary English words**, not hand-picked near-misses:
+
+| threshold | false positives | orthographic recall |
+|---|---|---|
+| edit distance 1 | **0.08%** | 8% |
+| distance 1 + phonetic | **2.20%** | 92% |
+| distance 2 | 0.23% | 77% |
+| distance 3 + phonetic | **4.85%** | 100% |
+
+**The phonetic channel is where the cost lives.** Edit distance alone is nearly free and
+barely touches orthographic divergence, because `sulfadiazine` and `sulphadiazine` are two
+edits apart. Soundex collapses them, takes that tier from 8% to 92%, and multiplies false
+positives by twenty-seven.
+
+Composed as it would deploy, `exact + fuzzy d=1` takes medication recall from **57% to 83%**.
+
+⚠️ Two over-redaction figures disagree and the dictionary is the honest one: 0.0% against
+the corpus decoys, 2.2% against general English. The decoy vocabulary was deliberately not
+chosen to sit near drug names, and the price of that honesty is that it under-measures.
+
+## The demo
+
+`service/` is a stateless span service and a PDF.js front end. **By default the document
+never leaves the visitor's machine**: the browser renders it, extracts the text with
+coordinates, sends only the text, receives character offsets, and draws the overlay itself.
+Nothing is written and nothing is logged, including lengths and hashes.
+
+Bundled samples carry every arm precomputed, so the page works with no credentials and no
+network. An uploaded document is scored live.
+
+**One route sends the document anywhere, and it is opt-in.** Nitro's detector reads the
+document rather than text, so it cannot work on extracted text alone. That call sits behind
+its own endpoint and an explicit checkbox that names what it does, rather than a flag on a
+general route. A tool about what redaction leaves behind should not quietly ship its input
+somewhere on the visitor's behalf, and the status line reports which of the two paths
+actually ran.
 
 ### A second finding, unplanned and not yet solid
 
@@ -193,12 +275,33 @@ alternative, with the added benefit of brand-to-generic mapping the EML does not
 ## Layout
 
 ```
-run.py                      CLI
+run.py                      text-mode CLI
+run_documents.py            document-mode CLI
 residue/data/eml_seed.py    reference list loader and normaliser
 residue/data/who_eml_24.txt WHO EML, CC BY-NC-SA 3.0 IGO, see LICENSE
-residue/variants.py         perturbation model and difficulty tiers
-residue/corpus.py           segment emitter, template, ground truth
+residue/variants.py         perturbation model, difficulty tiers, hold-out guard
+residue/corpus.py           segment emitter and ground truth
+residue/templates.py        three document layouts, decoys
 residue/detectors/          backend interface and implementations
-residue/score.py            coverage, per-tier recall, over-redaction
+residue/detectors/fuzzy.py  edit distance and phonetic, both parameterised
+residue/render.py           text to PDF, deterministic, offsets preserved
+residue/boxes.py            truth rectangles by extraction, independently verified
+residue/raster.py           the scanned case, and moving truth to match the skew
+residue/pipeline.py         detect, place, remove, then check what is left
+residue/score.py            text-mode scoring
+residue/docscore.py         document-mode scoring
+residue/nitro.py            commercial document API adapter
+service/                    span service and PDF.js front end
 wireframes/                 design sketches, labelled as such
+```
+
+## Credentials
+
+The commercial adapter reads `NITRO_*` from the environment only, with `.env` filling gaps.
+`.env` is gitignored, a pre-commit hook blocks both env files and credential-shaped strings,
+and every response is cached on disk so a re-run does not re-bill. Copy `.env.example` to
+get the variable names. Install the hook once with:
+
+```bash
+git config core.hooksPath .githooks
 ```
