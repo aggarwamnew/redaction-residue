@@ -12,7 +12,7 @@ import re
 from typing import Protocol, Sequence
 
 from ..corpus import Span
-from ..variants import Variant, HELD_OUT_FROM
+from ..variants import Variant, HELD_OUT_FROM, enforce_hold_out
 from ..data.eml_seed import QUALIFIER_WORDS
 
 
@@ -76,6 +76,7 @@ class DrugDenyList:
         given = {v.surface.lower() for v in variants if v.tier < HELD_OUT_FROM}
         self.excluded = sorted(given & held)
         self.terms = sorted(given - held, key=len, reverse=True)
+        enforce_hold_out(self.terms, variants)
         # Index the full phrase AND every distinctive token inside it. Clinical notes
         # write "glargine 20 units nocte" without the word insulin, and glargine, lispro,
         # aspart, detemir and degludec appear nowhere else in English. A phrase-only index

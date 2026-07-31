@@ -24,6 +24,35 @@ import random
 HELD_OUT_FROM = 2
 
 
+class HoldOutViolation(AssertionError):
+    """Raised when a detector was given a surface form it is being scored on."""
+
+
+def enforce_hold_out(terms, variants: list) -> None:
+    """Fail loudly if a detector's vocabulary contains a held-out surface form.
+
+    Every gazetteer-style detector here filters on tier already, so this looks
+    redundant. It is not, and slice 1 proved why: the hold-out was originally applied
+    per canonical name rather than across the whole list, and because the WHO list
+    publishes `Paracetamol (acetaminophen)`, `acetaminophen` was simultaneously a
+    tier-0 canonical of itself and a tier-2 variant of paracetamol. It stayed in the
+    deny list and scored a hit on a form the detector was supposed to be blind to.
+
+    That bug did not present as an error. It presented as the detector being better,
+    and the contamination grows with list size, so it gets less visible as the corpus
+    gets more serious. A filter can be quietly bypassed by the next detector someone
+    adds; a check that raises cannot.
+    """
+    held = {v.surface.lower() for v in variants if v.tier >= HELD_OUT_FROM}
+    leaked = sorted({t.lower() for t in terms} & held)
+    if leaked:
+        raise HoldOutViolation(
+            f"{len(leaked)} held-out surface form(s) present in a detector's "
+            f"vocabulary: {leaked[:8]}. The score would measure recall of forms the "
+            f"detector was shown, not generalisation."
+        )
+
+
 @dataclass(frozen=True)
 class Variant:
     canonical: str
