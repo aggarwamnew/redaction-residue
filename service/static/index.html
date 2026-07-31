@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redaction residue</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#262b36; --ink:#e6e9ef; --dim:#9aa4b5;
+    --miss:#ff5d5d; --ok:#3ddc97; --over:#ffb020; --accent:#5aa9ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f7f9; --panel:#fff; --line:#e3e6ec; --ink:#12151b; --dim:#5b6474; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  header p{margin:6px 0 0;color:var(--dim);max-width:74ch}
+  main{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 92px)}
+  @media (max-width:900px){ main{grid-template-columns:1fr} }
+  aside{border-right:1px solid var(--line);padding:18px 20px;overflow:auto}
+  section{padding:18px 24px;overflow:auto}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
+     margin:22px 0 9px;font-weight:600}
+  h2:first-child{margin-top:0}
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:9px;
+        padding:11px 13px;margin-bottom:8px;cursor:pointer}
+  .card:hover{border-color:var(--accent)}
+  .card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .card b{display:block;font-size:14px}
+  .card span{color:var(--dim);font-size:12.5px}
+  label.arm{display:flex;gap:9px;align-items:center;padding:6px 2px;cursor:pointer;font-size:14px}
+  .swatch{width:11px;height:11px;border-radius:3px;flex:none}
+  .wrap{position:relative;display:inline-block;border:1px solid var(--line);border-radius:6px;
+        overflow:hidden;background:#fff}
+  canvas{display:block}
+  #ov{position:absolute;inset:0;pointer-events:none}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .tag.miss{background:rgba(255,93,93,.16);color:var(--miss)}
+  .tag.ok{background:rgba(61,220,151,.16);color:var(--ok)}
+  code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+       background:rgba(127,127,127,.13);padding:1px 5px;border-radius:4px}
+  .note{color:var(--dim);font-size:12.5px;margin-top:10px;max-width:70ch}
+  button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid var(--line);
+         background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  #drop{border:1px dashed var(--line);border-radius:9px;padding:14px;text-align:center;
+        color:var(--dim);font-size:13px}
+  #status{font-size:12.5px;color:var(--dim);min-height:1.4em;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Redaction residue</h1>
+  <p>What a redaction pipeline <em>leaves behind</em>. Pick a synthetic document, toggle the
+     detectors, and see which sensitive spans survive. Nothing here is a real record.</p>
+</header>
+
+<main>
+<aside>
+  <h2>Documents</h2>
+  <div id="samples"></div>
+
+  <h2>Your own PDF</h2>
+  <div id="drop">Drop a PDF, or <button id="pick" type="button">choose a file</button>
+    <input id="file" type="file" accept="application/pdf" hidden>
+  </div>
+  <label class="arm" id="optin-row" style="margin-top:10px">
+    <input type="checkbox" id="optin">
+    <span>Also run <strong>Nitro</strong>&nbsp;— <em>sends this document to Nitro's API</em></span>
+  </label>
+
+  <p class="note"><strong>By default the file never leaves this machine.</strong> It is
+     rendered and read in the browser, only the extracted text is sent, and nothing is
+     stored or logged.</p>
+  <p class="note">Nitro's detector reads the <em>document</em>, not text, so ticking that
+     box uploads this PDF to their API. That is the one thing on this page that moves your
+     file, which is why it is a separate choice rather than a default. Use the bundled
+     samples if you would rather not.</p>
+
+  <h2>Detectors</h2>
+  <div id="arms"></div>
+  <div id="status"></div>
+</aside>
+
+<section>
+  <div class="wrap"><canvas id="pdf"></canvas><canvas id="ov"></canvas></div>
+  <h2>What survived redaction</h2>
+  <table id="tbl"><thead><tr>
+    <th>Sensitive span</th><th>Type</th><th>Difficulty</th><th>Outcome</th>
+  </tr></thead><tbody></tbody></table>
+  <p class="note" id="explain"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs" type="module"></script>
+<script type="module">
+import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+
+const COLOURS = {
+  regex:"#8b5cf6", denylist:"#3ddc97", fuzzy:"#5aa9ff",
+  presidio:"#ffb020", commercial:"#ff7ab6",
+};
+const LABELS = {
+  regex:"naive regex", denylist:"medication deny list", fuzzy:"fuzzy medication",
+  presidio:"open-source PII", commercial:"Nitro",
+};
+
+const $ = s => document.querySelector(s);
+const state = { sample:null, active:new Set(["presidio","denylist"]), scale:1.35, uploaded:null };
+
+const setStatus = t => { $("#status").textContent = t; };
+
+// Warm the service on load so the first request does not pay a cold start plus a spaCy
+// model load, and find out which arms this deployment can actually offer. Offering a
+// checkbox that returns 503 is worse than not offering it.
+const serverHas = { presidio:false, vendor:false };
+fetch("/health").then(r=>r.json()).then(d=>{
+  serverHas.presidio = !!d.presidio;
+  serverHas.vendor = !!d.vendor;
+  if(!d.vendor){
+    $("#optin").disabled = true;
+    $("#optin-row").style.opacity = .5;
+    $("#optin-row").title = "no vendor credentials on this deployment";
+  }
+  if(!d.presidio) setStatus("note: open-source PII arm unavailable on the server");
+}).catch(()=>{
+  $("#optin").disabled = true;
+  setStatus("service unreachable; bundled samples still work");
+});
+
+const manifest = await (await fetch("samples/manifest.json")).json();
+
+$("#samples").innerHTML = manifest.samples.map(s=>
+  `<div class="card" data-json="${s.json}"><b>${s.title}</b><span>${s.blurb}</span></div>`
+).join("");
+
+function renderArms(available){
+  $("#arms").innerHTML = available.map(a=>
+    `<label class="arm"><input type="checkbox" value="${a}"
+       ${state.active.has(a)?"checked":""}>
+     <i class="swatch" style="background:${COLOURS[a]||"#888"}"></i>${LABELS[a]||a}</label>`
+  ).join("");
+  $("#arms").querySelectorAll("input").forEach(cb=>cb.onchange=()=>{
+    cb.checked ? state.active.add(cb.value) : state.active.delete(cb.value);
+    draw();
+  });
+}
+
+async function loadSample(url){
+  const s = await (await fetch(url)).json();
+  state.sample = s; state.uploaded = null;
+  const arms = [...Object.keys(s.boxes)];
+  renderArms(arms);
+  await renderPdf(s.pdf);
+  draw();
+}
+
+let pageRef=null, viewport=null;
+
+// Crop the canvas to where the text actually ends.
+//
+// These are A4 pages carrying a short note, so rendering the full mediabox leaves two
+// thirds of the frame empty and pushes the findings table below the fold. The page is
+// still rendered at true scale and nothing is scaled or distorted; only the empty tail
+// is cut, so coordinates are untouched and the overlay maths is unaffected.
+async function contentHeight(page, viewport){
+  const content = await page.getTextContent();
+  let maxY = 0;
+  for(const it of content.items){
+    const y = viewport.height - it.transform[5];   // to top-origin
+    if(y > maxY) maxY = y;
+  }
+  return maxY ? Math.min(viewport.height, maxY + 48) : viewport.height;
+}
+
+async function renderPdf(src){
+  const doc = await pdfjsLib.getDocument(src).promise;
+  pageRef = await doc.getPage(1);
+  viewport = pageRef.getViewport({scale: state.scale});
+  const h = await contentHeight(pageRef, viewport);
+  const c = $("#pdf"), o = $("#ov");
+  c.width = o.width = Math.floor(viewport.width);
+  c.height = o.height = Math.floor(h);
+  o.style.width = c.style.width = viewport.width+"px";
+  o.style.height = c.style.height = h+"px";
+  await pageRef.render({canvasContext:c.getContext("2d"), viewport}).promise;
+}
+
+// PDF points -> canvas pixels. The viewport carries the scale, and the corpus is laid
+// out with a top-left origin, which is also PDF.js's convention here.
+const toPx = r => [r[0]*state.scale, r[1]*state.scale,
+                   (r[2]-r[0])*state.scale, (r[3]-r[1])*state.scale];
+
+function draw(){
+  const s = state.sample; if(!s) return;
+  const ctx = $("#ov").getContext("2d");
+  ctx.clearRect(0,0,$("#ov").width,$("#ov").height);
+
+  const covered = new Set();
+  for(const arm of state.active){
+    const groups = s.boxes[arm] || [];
+    ctx.fillStyle = (COLOURS[arm]||"#888")+"55";
+    ctx.strokeStyle = COLOURS[arm]||"#888";
+    ctx.lineWidth = 1;
+    for(const g of groups){
+      for(const r of (g.rects || [g.rect])){
+        const [x,y,w,h] = toPx(r);
+        ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h);
+      }
+    }
+  }
+
+  // A truth span counts as handled when an active arm's rectangle overlaps it.
+  const hit = t => state.active.size && [...state.active].some(arm =>
+    (s.boxes[arm]||[]).some(g => (g.rects||[g.rect]).some(r =>
+      t.rects.some(tr => r[0] < tr[2] && tr[0] < r[2] && r[1] < tr[3] && tr[1] < r[3]))));
+
+  const rows = [];
+  let missed = 0, destroyed = 0;
+  for(const tb of s.truthBoxes){
+    const meta = s.truth.find(t => t.start===tb.start && t.end===tb.end) || {};
+    const decoy = tb.label === "DECOY";
+    const h = hit(tb);
+    if(!decoy && !h) missed++;
+    if(decoy && h) destroyed++;
+    const outcome = decoy
+      ? (h ? '<span class="tag miss">destroyed</span>' : '<span class="tag ok">kept</span>')
+      : (h ? '<span class="tag ok">removed</span>' : '<span class="tag miss">survived</span>');
+    rows.push(`<tr><td><code>${escapeHtml(meta.text||"")}</code></td>
+      <td>${decoy?"not sensitive":tb.label}</td>
+      <td>${meta.note ? escapeHtml(String(meta.note).split("/").pop()) : "—"}</td>
+      <td>${outcome}</td></tr>`);
+  }
+  $("#tbl tbody").innerHTML = rows.join("");
+  $("#explain").innerHTML =
+    `<strong>${missed}</strong> sensitive span(s) still recoverable from the file, and
+     <strong>${destroyed}</strong> non-sensitive item(s) destroyed. Both are failures:
+     the first is a breach, the second is a damaged record.`;
+}
+
+const escapeHtml = t => t.replace(/[&<>"]/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+$("#samples").onclick = async e => {
+  const card = e.target.closest(".card"); if(!card) return;
+  $("#samples").querySelectorAll(".card").forEach(c=>c.classList.remove("on"));
+  card.classList.add("on");
+  setStatus("");
+  await loadSample(card.dataset.json);
+};
+
+// ---- uploaded documents -------------------------------------------------------
+// The PDF is read here and never transmitted. Text goes out; offsets come back; the
+// mapping to rectangles happens locally, using the browser's own extraction, so the
+// offsets align by construction.
+$("#pick").onclick = () => $("#file").click();
+$("#file").onchange = e => e.target.files[0] && handleUpload(e.target.files[0]);
+$("#drop").ondragover = e => { e.preventDefault(); };
+$("#drop").ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && handleUpload(e.dataTransfer.files[0]); };
+
+async function handleUpload(file){
+  setStatus("reading locally…");
+  const buf = await file.arrayBuffer();
+  const doc = await pdfjsLib.getDocument({data:buf}).promise;
+  pageRef = await doc.getPage(1);
+  viewport = pageRef.getViewport({scale: state.scale});
+  const c = $("#pdf"), o = $("#ov");
+  c.width = o.width = Math.floor(viewport.width);
+  c.height = o.height = Math.floor(viewport.height);
+  await pageRef.render({canvasContext:c.getContext("2d"), viewport}).promise;
+
+  const content = await pageRef.getTextContent();
+  let text = ""; const index = [];
+  for(const it of content.items){
+    index.push({start:text.length, end:text.length+it.str.length, item:it});
+    text += it.str + (it.hasEOL ? "\n" : " ");
+  }
+
+  const wantNitro = $("#optin").checked;
+  setStatus(wantNitro ? "sending extracted text, and the document to Nitro…"
+                      : "sending extracted text only…");
+
+  const arms = ["regex","denylist","fuzzy"];
+  if(serverHas.presidio) arms.push("presidio");
+  const res = await fetch("/spans", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({text, arms})
+  });
+  if(!res.ok){ setStatus("service error: "+res.status); return; }
+  const {spans} = await res.json();
+
+  // PDF.js reports text-item positions in PDF USER SPACE, whose origin is the BOTTOM
+  // left and whose y grows upward. Everything else on this page — the truth boxes, the
+  // bundled samples, Nitro's rectangles — is top-left origin, because that is what both
+  // PyMuPDF and the vendor return.
+  //
+  // Mixing the two put every local-arm overlay in a plausible-looking cluster in the
+  // middle of the page while Nitro's landed correctly, which is what made it visible.
+  // Converting here, once, so only one convention circulates.
+  const pageH = viewport.height / state.scale;      // page height in points
+  const boxes = {};
+  for(const [arm, list] of Object.entries(spans)){
+    boxes[arm] = list.map(sp=>{
+      const rects = index.filter(x=>x.start < sp.end && sp.start < x.end).map(x=>{
+        const t = x.item.transform;
+        const h = x.item.height || Math.abs(t[3]) || 10;
+        const baseline = pageH - t[5];              // distance from the top
+        // Clip to the characters the span actually covers. PDF.js groups long runs into
+        // one text item, so using the whole item's width paints a box over a whole
+        // sentence when the detector matched one word. That over-states what would be
+        // removed, on a page whose second failure mode is over-redaction.
+        const n = x.end - x.start;
+        const lo = Math.max(x.start, sp.start), hi = Math.min(x.end, sp.end);
+        const per = n > 0 ? x.item.width / n : x.item.width;
+        return [t[4] + (lo - x.start) * per, baseline - h,
+                t[4] + (hi - x.start) * per, baseline];
+      });
+      return {page:0, rects};
+    }).filter(g=>g.rects.length);
+  }
+
+  // The one egress on this page, and only because the box was ticked. Nitro returns
+  // rectangles in PDF points with a top-left origin, the same convention the bundled
+  // samples use, so they scale through toPx() unchanged.
+  if(wantNitro){
+    const fd = new FormData();
+    fd.append("file", file, file.name || "document.pdf");
+    const r2 = await fetch("/nitro", {method:"POST", body: fd});
+    if(r2.ok){
+      const {boxes: nb} = await r2.json();
+      boxes.commercial = nb.map(b=>({page:b.page, rects:[b.rect]}));
+    } else {
+      const e = await r2.json().catch(()=>({}));
+      setStatus("Nitro arm unavailable: " + (e.detail || e.error || r2.status));
+    }
+  }
+  // Uploaded documents carry no answer key, so the table has nothing truthful to say.
+  state.sample = {boxes, truthBoxes:[], truth:[]};
+  renderArms(Object.keys(boxes));
+  draw();
+  $("#tbl tbody").innerHTML = "";
+  $("#explain").textContent =
+    "Your own document has no answer key, so nothing here can be scored. The overlay "
+    + "shows what each detector proposed to remove.";
+  // Say what actually happened. A page about honest data handling that misreports its
+  // own data handling is worse than one that says nothing, and this line was hardcoded
+  // to the no-egress case while the opt-in path was uploading the document.
+  setStatus(wantNitro
+    ? "done. extracted text went to this service; the document went to Nitro's API."
+    : "done. the document never left this machine; only extracted text was sent.");
+}
+
+if(manifest.samples.length){
+  $("#samples").firstElementChild.classList.add("on");
+  await loadSample(manifest.samples[0].json);
+}
+</script>
+</body>
+</html>

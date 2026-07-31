@@ -1,0 +1,23 @@
+{
+ "samples": [
+  {
+   "id": "discharge_summary",
+   "title": "Discharge summary",
+   "blurb": "Label and value on every line. The easy layout.",
+   "json": "samples/discharge_summary.json"
+  },
+  {
+   "id": "referral_letter",
+   "title": "Referral letter",
+   "blurb": "Entities inside running prose, with no label to anchor on.",
+   "json": "samples/referral_letter.json"
+  },
+  {
+   "id": "lab_report",
+   "title": "Laboratory report",
+   "blurb": "Values in a column, beside a decoy accession number.",
+   "json": "samples/lab_report.json"
+  }
+ ],
+ "hasCommercial": true
+}

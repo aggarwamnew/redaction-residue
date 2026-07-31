@@ -1,0 +1,18 @@
+# Runtime dependencies for the deployed demo.
+#
+# Presidio and the spaCy model ARE here. They were dropped in an earlier pass to keep the
+# image small enough for scale-to-zero, which was the right trade for a long-lived public
+# service and the wrong one here: this is a three-week demo account that gets torn down
+# afterwards, so the comparison being complete matters more than the container being cheap.
+#
+# Cost of carrying them, stated so it is not a surprise at deploy time: about 445MB of
+# model, roughly 1GB resident, and a cold start of several seconds. Size the service
+# accordingly and keep one instance warm.
+flask>=3.0
+gunicorn>=22.0
+presidio-analyzer>=2.2
+# then: python -m spacy download en_core_web_lg
+
+# The vendor adapter. Reachable from /nitro, which forwards an uploaded document only
+# when the visitor explicitly opts in.
+requests>=2.31
