@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Blocks commits that carry credential-shaped strings or env files.
+#
+# Install once:  git config core.hooksPath .githooks
+#
+# This is a backstop, not a guarantee. `git commit --no-verify` bypasses it,
+# and it only sees what is staged. The real protection is that secrets live in
+# .env and .env is gitignored.
+
+set -uo pipefail
+fail=0
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+# 1. Env files should never be staged at all.
+for f in $staged; do
+    case "$f" in
+        .env|.env.*)
+            [ "$f" = ".env.example" ] && continue
+            echo "BLOCKED: $f is staged. Env files must never be committed."
+            fail=1
+            ;;
+        *.pem|*.key)
+            echo "BLOCKED: $f looks like key material."
+            fail=1
+            ;;
+    esac
+done
+
+# 2. Credential-shaped content in the staged diff.
+#    Patterns are deliberately narrow: a value must actually be present.
+patterns=(
+    'nfp_[A-Za-z0-9]{20,}'
+    '(?i)(api[_-]?key|access[_-]?token|secret|passwd|password)["'"'"' ]*[:=]["'"'"' ]*[A-Za-z0-9_\-\.]{16,}'
+    '(?i)bearer[[:space:]]+[A-Za-z0-9_\-\.]{20,}'
+    'BEGIN [A-Z ]*PRIVATE KEY'
+    'sk-[A-Za-z0-9]{20,}'
+)
+
+added=$(git diff --cached -U0 | grep '^+' | grep -v '^+++' || true)
+for p in "${patterns[@]}"; do
+    if hit=$(printf '%s\n' "$added" | grep -nEi "$p" | head -3); then
+        [ -n "$hit" ] || continue
+        echo "BLOCKED: staged content matches a credential pattern:"
+        printf '%s\n' "$hit" | sed 's/^/    /'
+        fail=1
+    fi
+done
+
+if [ "$fail" -ne 0 ]; then
+    echo
+    echo "Nothing was committed. Move the value into .env (gitignored) and"
+    echo "reference it via os.environ. Override only if this is a false"
+    echo "positive: git commit --no-verify"
+    exit 1
+fi
