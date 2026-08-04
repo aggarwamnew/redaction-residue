@@ -52,6 +52,14 @@
   #drop{border:1px dashed var(--line);border-radius:9px;padding:14px;text-align:center;
         color:var(--dim);font-size:13px}
   #status{font-size:12.5px;color:var(--dim);min-height:1.4em;margin-top:8px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:disabled:hover{border-color:var(--line)}
+  #send-nitro{width:100%;text-align:center}
+  /* The status line lives at the top of the results panel, where the eye already is.
+     It was in the sidebar under the detector list, which is below the fold on a laptop —
+     so the one confirmation that an upload had worked was invisible. */
+  #status:not(:empty){background:var(--panel);border:1px solid var(--line);
+                      border-radius:7px;padding:8px 11px;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -71,28 +79,27 @@
   <div id="drop">Drop a PDF, or <button id="pick" type="button">choose a file</button>
     <input id="file" type="file" accept="application/pdf" hidden>
   </div>
-  <label class="arm" id="optin-row" style="margin-top:10px">
-    <input type="checkbox" id="optin">
-    <span>Also run <strong>Nitro</strong>&nbsp;— <em>sends this document to Nitro's API</em></span>
-  </label>
+  <div id="optin-row" style="margin-top:10px">
+    <button id="send-nitro" type="button" disabled>Send this document to Nitro</button>
+  </div>
 
   <p class="note"><strong>By default the file never leaves this machine.</strong> It is
      rendered and read in the browser, only the extracted text is sent, and nothing is
      stored or logged.</p>
-  <p class="note">Nitro's detector reads the <em>document</em>, not text, so ticking that
-     box uploads this PDF to their API. That is the one thing on this page that moves your
-     file, which is why it is a separate choice rather than a default. Use the bundled
-     samples if you would rather not.</p>
+  <p class="note">Nitro's detector reads the <em>document</em>, not text, so that button
+     uploads the open PDF to their API. It is the one thing on this page that moves your
+     file, which is why it is a deliberate press per document rather than a setting that
+     stays on. Use the bundled samples if you would rather not.</p>
 
   <h2>Detectors</h2>
   <div id="arms"></div>
-  <div id="status"></div>
 </aside>
 
 <section>
+  <div id="status"></div>
   <div class="wrap"><canvas id="pdf"></canvas><canvas id="ov"></canvas></div>
-  <h2>What survived redaction</h2>
-  <table id="tbl"><thead><tr>
+  <h2 id="results-title">What survived redaction</h2>
+  <table id="tbl"><thead><tr id="tblhead">
     <th>Sensitive span</th><th>Type</th><th>Difficulty</th><th>Outcome</th>
   </tr></thead><tbody></tbody></table>
   <p class="note" id="explain"></p>
@@ -127,15 +134,32 @@ fetch("/health").then(r=>r.json()).then(d=>{
   serverHas.presidio = !!d.presidio;
   serverHas.vendor = !!d.vendor;
   if(!d.vendor){
-    $("#optin").disabled = true;
     $("#optin-row").style.opacity = .5;
     $("#optin-row").title = "no vendor credentials on this deployment";
   }
   if(!d.presidio) setStatus("note: open-source PII arm unavailable on the server");
+  refreshNitroButton();
 }).catch(()=>{
-  $("#optin").disabled = true;
   setStatus("service unreachable; bundled samples still work");
 });
+
+// The Nitro call is an ACTION, not a setting.
+//
+// It was a checkbox that had to be ticked BEFORE choosing a file — tick it afterwards and
+// nothing happened until you uploaded again — and which then STAYED ticked, so every
+// subsequent document was shipped silently. On a page whose whole argument is that a tool
+// should not quietly move your file somewhere on your behalf, a sticky egress toggle was
+// the wrong primitive. One press, one named document, and the button reports that it fired.
+function refreshNitroButton(){
+  const b = $("#send-nitro");
+  const sent = !!(state.uploaded && state.uploaded.sentToNitro);
+  b.disabled = !(state.uploaded && serverHas.vendor && !sent);
+  b.textContent = sent ? "Sent to Nitro" : "Send this document to Nitro";
+  b.title = !serverHas.vendor ? "no vendor credentials on this deployment"
+          : !state.uploaded  ? "upload a PDF first — the bundled samples already include Nitro"
+          : sent             ? "already sent for this document"
+          : "";
+}
 
 const manifest = await (await fetch("samples/manifest.json")).json();
 
@@ -158,6 +182,7 @@ function renderArms(available){
 async function loadSample(url){
   const s = await (await fetch(url)).json();
   state.sample = s; state.uploaded = null;
+  refreshNitroButton();
   const arms = [...Object.keys(s.boxes)];
   renderArms(arms);
   await renderPdf(s.pdf);
@@ -219,6 +244,13 @@ function draw(){
     }
   }
 
+  // An uploaded document has no answer key, so it takes the unscored table instead.
+  if(state.uploaded){ drawUploadedTable(); return; }
+
+  $("#results-title").textContent = "What survived redaction";
+  $("#tblhead").innerHTML =
+    "<th>Sensitive span</th><th>Type</th><th>Difficulty</th><th>Outcome</th>";
+
   // A truth span counts as handled when an active arm's rectangle overlaps it.
   const hit = t => state.active.size && [...state.active].some(arm =>
     (s.boxes[arm]||[]).some(g => (g.rects||[g.rect]).some(r =>
@@ -250,6 +282,42 @@ function draw(){
 const escapeHtml = t => t.replace(/[&<>"]/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+// Uploaded documents carry no ground truth, so nothing can be SCORED — but the page used
+// to blank the table here, which read as "nothing happened" at exactly the moment the
+// visitor was most engaged. Show what each active detector actually proposed to remove:
+// true, useful, and honest about not being a score.
+function drawUploadedTable(){
+  const { text, spans } = state.uploaded;
+  const rows = [];
+  for(const arm of state.active){
+    if(arm === "commercial"){
+      // Nitro returns rectangles in document coordinates, not text offsets, so there is
+      // no string to quote — report the count rather than invent one.
+      const n = (state.sample.boxes.commercial || []).length;
+      if(n) rows.push(`<tr><td><em>${n} region(s) in document coordinates</em></td>
+        <td>${LABELS.commercial}</td><td>—</td>
+        <td><span class="tag ok">would remove</span></td></tr>`);
+      continue;
+    }
+    for(const sp of (spans[arm] || [])){
+      rows.push(`<tr><td><code>${escapeHtml(text.slice(sp.start, sp.end))}</code></td>
+        <td>${LABELS[arm] || arm}</td><td>—</td>
+        <td><span class="tag ok">would remove</span></td></tr>`);
+    }
+  }
+  // "What survived redaction" is a scoring claim, and an uploaded document cannot support
+  // one. Say what this table actually is.
+  $("#results-title").textContent = "What the detectors proposed to remove";
+  $("#tblhead").innerHTML =
+    "<th>Proposed removal</th><th>Detector</th><th>Difficulty</th><th>Action</th>";
+  $("#tbl tbody").innerHTML = rows.join("")
+    || `<tr><td colspan="4">No active detector proposed anything on this document.</td></tr>`;
+  $("#explain").innerHTML =
+    `<strong>${rows.length}</strong> proposed removal(s) from the active detectors. Your own
+     document carries no answer key, so nothing here is scored — this is what each detector
+     would have taken out, not whether it was right to.`;
+}
+
 $("#samples").onclick = async e => {
   const card = e.target.closest(".card"); if(!card) return;
   $("#samples").querySelectorAll(".card").forEach(c=>c.classList.remove("on"));
@@ -269,6 +337,9 @@ $("#drop").ondrop = e => { e.preventDefault(); e.dataTransfer.files[0] && handle
 
 async function handleUpload(file){
   setStatus("reading locally…");
+  // The sidebar used to keep the previously chosen sample highlighted after an upload, so
+  // the only visible piece of state contradicted what was actually on the canvas.
+  $("#samples").querySelectorAll(".card").forEach(c=>c.classList.remove("on"));
   const buf = await file.arrayBuffer();
   const doc = await pdfjsLib.getDocument({data:buf}).promise;
   pageRef = await doc.getPage(1);
@@ -285,9 +356,7 @@ async function handleUpload(file){
     text += it.str + (it.hasEOL ? "\n" : " ");
   }
 
-  const wantNitro = $("#optin").checked;
-  setStatus(wantNitro ? "sending extracted text, and the document to Nitro…"
-                      : "sending extracted text only…");
+  setStatus("sending extracted text only…");
 
   const arms = ["regex","denylist","fuzzy"];
   if(serverHas.presidio) arms.push("presidio");
@@ -328,36 +397,52 @@ async function handleUpload(file){
     }).filter(g=>g.rects.length);
   }
 
-  // The one egress on this page, and only because the box was ticked. Nitro returns
-  // rectangles in PDF points with a top-left origin, the same convention the bundled
-  // samples use, so they scale through toPx() unchanged.
-  if(wantNitro){
-    const fd = new FormData();
-    fd.append("file", file, file.name || "document.pdf");
-    const r2 = await fetch("/nitro", {method:"POST", body: fd});
-    if(r2.ok){
-      const {boxes: nb} = await r2.json();
-      boxes.commercial = nb.map(b=>({page:b.page, rects:[b.rect]}));
-    } else {
-      const e = await r2.json().catch(()=>({}));
-      setStatus("Nitro arm unavailable: " + (e.detail || e.error || r2.status));
-    }
-  }
-  // Uploaded documents carry no answer key, so the table has nothing truthful to say.
   state.sample = {boxes, truthBoxes:[], truth:[]};
+  // Keep the file and the offsets: the table quotes the proposed strings, and the Nitro
+  // button needs the original file to send if — and only if — it is pressed.
+  state.uploaded = { file, text, spans, name: file.name || "document.pdf",
+                     sentToNitro:false };
+  refreshNitroButton();
   renderArms(Object.keys(boxes));
   draw();
-  $("#tbl tbody").innerHTML = "";
-  $("#explain").textContent =
-    "Your own document has no answer key, so nothing here can be scored. The overlay "
-    + "shows what each detector proposed to remove.";
-  // Say what actually happened. A page about honest data handling that misreports its
-  // own data handling is worse than one that says nothing, and this line was hardcoded
-  // to the no-egress case while the opt-in path was uploading the document.
-  setStatus(wantNitro
-    ? "done. extracted text went to this service; the document went to Nitro's API."
-    : "done. the document never left this machine; only extracted text was sent.");
+  // Say what actually happened. A page about honest data handling that misreports its own
+  // data handling is worse than one that says nothing.
+  setStatus("done. the document never left this machine; only extracted text was sent."
+            + (serverHas.vendor ? " Use the button to send it to Nitro." : ""));
 }
+
+// The single egress on this page, and it happens only here, on a press, for one document.
+// Nitro returns rectangles in PDF points with a top-left origin — the same convention the
+// bundled samples use — so they scale through toPx() unchanged.
+$("#send-nitro").onclick = async () => {
+  if(!state.uploaded || state.uploaded.sentToNitro) return;
+  const b = $("#send-nitro");
+  b.disabled = true; b.textContent = "sending…";
+  setStatus(`sending "${state.uploaded.name}" to Nitro's API…`);
+  try{
+    const fd = new FormData();
+    fd.append("file", state.uploaded.file, state.uploaded.name);
+    const r = await fetch("/nitro", {method:"POST", body: fd});
+    if(!r.ok){
+      const e = await r.json().catch(()=>({}));
+      setStatus("Nitro arm unavailable: " + (e.detail || e.error || r.status));
+      state.uploaded.sentToNitro = false; refreshNitroButton();
+      return;
+    }
+    const {boxes: nb} = await r.json();
+    state.sample.boxes.commercial = nb.map(x=>({page:x.page, rects:[x.rect]}));
+    state.uploaded.sentToNitro = true;
+    state.active.add("commercial");
+    renderArms(Object.keys(state.sample.boxes));
+    draw();
+    refreshNitroButton();
+    setStatus(`done. "${state.uploaded.name}" was sent to Nitro's API; `
+              + `${state.sample.boxes.commercial.length} region(s) returned.`);
+  }catch(err){
+    setStatus("Nitro call failed: " + err);
+    state.uploaded.sentToNitro = false; refreshNitroButton();
+  }
+};
 
 if(manifest.samples.length){
   $("#samples").firstElementChild.classList.add("on");
