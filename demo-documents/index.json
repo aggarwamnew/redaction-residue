@@ -1,0 +1,102 @@
+[
+  {
+    "key": "01_the_gap",
+    "pdf": "01_the_gap.pdf",
+    "point": "Every identifier is removed. Every medicine survives. The file passes a redaction check while still carrying the four drugs that make it special-category data under Article 9.",
+    "pii": 4,
+    "drugs": 4,
+    "decoys": 0,
+    "arms": {
+      "regex": {
+        "pii_caught": 2,
+        "drugs_caught": 0,
+        "decoys_destroyed": 0
+      },
+      "denylist": {
+        "pii_caught": 0,
+        "drugs_caught": 4,
+        "decoys_destroyed": 0
+      },
+      "presidio": {
+        "pii_caught": 4,
+        "drugs_caught": 0,
+        "decoys_destroyed": 0
+      }
+    }
+  },
+  {
+    "key": "02_label_eaten",
+    "pdf": "02_label_eaten.pdf",
+    "point": "Two detections are returned for the same value, one glyph-tight and one starting at the left margin. Redacting the wide one removes the FIELD LABEL as well, so the reader cannot tell what was taken out.",
+    "pii": 4,
+    "drugs": 0,
+    "decoys": 2,
+    "arms": {
+      "regex": {
+        "pii_caught": 2,
+        "drugs_caught": 0,
+        "decoys_destroyed": 1
+      },
+      "denylist": {
+        "pii_caught": 0,
+        "drugs_caught": 0,
+        "decoys_destroyed": 0
+      },
+      "presidio": {
+        "pii_caught": 4,
+        "drugs_caught": 0,
+        "decoys_destroyed": 1
+      }
+    }
+  },
+  {
+    "key": "03_decoy",
+    "pdf": "03_decoy.pdf",
+    "point": "A lab accession number and an insurance policy reference are both phone-shaped and neither is personal data. Removing them damages the record, and the last line of the document depends on one of them.",
+    "pii": 3,
+    "drugs": 2,
+    "decoys": 2,
+    "arms": {
+      "regex": {
+        "pii_caught": 1,
+        "drugs_caught": 0,
+        "decoys_destroyed": 2
+      },
+      "denylist": {
+        "pii_caught": 0,
+        "drugs_caught": 2,
+        "decoys_destroyed": 0
+      },
+      "presidio": {
+        "pii_caught": 3,
+        "drugs_caught": 0,
+        "decoys_destroyed": 2
+      }
+    }
+  },
+  {
+    "key": "04_prose",
+    "pdf": "04_prose.pdf",
+    "point": "The same categories of content as document 1, in prose rather than label/value. Detection rates move with layout alone.",
+    "pii": 5,
+    "drugs": 3,
+    "decoys": 0,
+    "arms": {
+      "regex": {
+        "pii_caught": 2,
+        "drugs_caught": 0,
+        "decoys_destroyed": 0
+      },
+      "denylist": {
+        "pii_caught": 0,
+        "drugs_caught": 3,
+        "decoys_destroyed": 0
+      },
+      "presidio": {
+        "pii_caught": 5,
+        "drugs_caught": 0,
+        "decoys_destroyed": 0
+      }
+    }
+  }
+]
